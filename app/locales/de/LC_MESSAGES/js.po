@@ -70,7 +70,7 @@ msgstr "Keine Antwort von Shelf. Falls du etwas geändert hast, lade die Seite n
 msgid "You are signed out. Sign in and try again."
 msgstr "Du bist abgemeldet. Melde dich an und versuch es erneut."
 
-#: static/js/app.js:722 static/js/app.js:1070 static/js/scan-queue.js:192
+#: static/js/app.js:722 static/js/app.js:1070 static/js/scan-queue.js:194
 #: static/js/scan.js:585 static/js/shelf-fill.js:442
 msgid "Scan failed"
 msgstr "Scannen fehlgeschlagen"
@@ -1115,20 +1115,20 @@ msgstr "Angelegt: {created}, aktualisiert: {updated}, übersprungen: {skipped}"
 msgid "Taken as a new scan. The older book is still waiting for its five digits."
 msgstr "Als neuer Scan übernommen. Das ältere Buch wartet noch auf seine fünf Ziffern."
 
-#: static/js/scan-queue.js:283
+#: static/js/scan-queue.js:285
 msgid "1 scan waiting"
 msgstr "1 Scan wartet"
 
-#: static/js/scan-queue.js:283
+#: static/js/scan-queue.js:285
 #, python-brace-format
 msgid "{count} scans waiting"
 msgstr "{count} Scans warten"
 
-#: static/js/scan-queue.js:284
+#: static/js/scan-queue.js:286
 msgid "1 scan not sent"
 msgstr "1 Scan nicht gesendet"
 
-#: static/js/scan-queue.js:284
+#: static/js/scan-queue.js:286
 #, python-brace-format
 msgid "{count} scans not sent"
 msgstr "{count} Scans nicht gesendet"

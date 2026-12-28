@@ -197,6 +197,15 @@ def browse_creator_label(media_type):
     """The creator column's label on Browse when filtered to `media_type`."""
     return CREATOR_LABELS.get(media_type, BROWSE_CREATOR_DEFAULT)
 
+
+def browse_author_sort_label(media_type):
+    """The author sort option's label on Browse when filtered to `media_type`.
+
+    "Author" says which name it sorts by, to tell it from the surname sort
+    beside it. The other words stay bare: the surname sort never splits them.
+    """
+    return CREATOR_LABELS.get(media_type, N_("Author (first name)"))
+
 # Starter tag suggestions offered per media type by
 # app.services.tags.suggestions_for(), shown only until the user scopes a
 # tag of their own to that type. The three music formats share one list

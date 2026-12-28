@@ -478,7 +478,8 @@
                 <option value="title_asc" {{ 'selected' if f.sort == 'title_asc' else '' }}>{{ _('Title A–Z') }}</option>
                 <option value="title_desc" {{ 'selected' if f.sort == 'title_desc' else '' }}>{{ _('Title Z–A') }}</option>
                 {# Re-rendered out of band by every page-1 search (filter_counts_oob.html). #}
-                <option id="sort-option-author" value="author" {{ 'selected' if f.sort == 'author' else '' }}>{{ _(browse_creator_label(f.media_type_filter)) }}</option>
+                <option id="sort-option-author" value="author" data-creator="{{ _(browse_creator_label(f.media_type_filter)) }}" {{ 'selected' if f.sort == 'author' else '' }}>{{ _(browse_author_sort_label(f.media_type_filter)) }}</option>
+                <option value="author_surname" {{ 'selected' if f.sort == 'author_surname' else '' }}>{{ _('Author (surname)') }}</option>
                 <option value="year_desc" {{ 'selected' if f.sort == 'year_desc' else '' }}>{{ _('Year (Newest)') }}</option>
                 <option value="year_asc" {{ 'selected' if f.sort == 'year_asc' else '' }}>{{ _('Year (Oldest)') }}</option>
                 <option value="rating" {{ 'selected' if f.sort == 'rating' else '' }}>{{ _('Your Rating') }}</option>

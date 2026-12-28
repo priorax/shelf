@@ -34,7 +34,7 @@ msgid "Author"
 msgstr "作者"
 
 #: app/browse_columns.py:64 app/browse_filters.py:379
-#: app/templates/browse.html:550 app/templates/valuation_report.html:83
+#: app/templates/browse.html:551 app/templates/valuation_report.html:83
 msgid "Type"
 msgstr "类型"
 
@@ -117,7 +117,7 @@ msgstr "标签"
 msgid "Choose distinct known media types, without combining single and multiple type filters."
 msgstr "请选择互不重复的已知媒体类型，且不要同时使用单选和多选类型筛选。"
 
-#: app/browse_filters.py:378 app/templates/browse.html:546
+#: app/browse_filters.py:378 app/templates/browse.html:547
 #: app/templates/fragments/periodical_scan_result.html:30
 #: app/templates/logs.html:31 app/templates/series.html:25
 #: app/templates/trip.html:82
@@ -342,172 +342,176 @@ msgstr "导演"
 msgid "Artist"
 msgstr "艺术家"
 
-#: app/config.py:204
+#: app/config.py:207
+msgid "Author (first name)"
+msgstr "作者（名）"
+
+#: app/config.py:213
 msgctxt "tag"
 msgid "Rock"
 msgstr "摇滚"
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Pop"
 msgstr "流行"
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Jazz"
 msgstr "爵士"
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Classical"
 msgstr "古典"
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Hip-hop"
 msgstr "嘻哈"
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Country"
 msgstr "乡村"
 
-#: app/config.py:205
+#: app/config.py:214
 msgctxt "tag"
 msgid "Electronic"
 msgstr "电子"
 
-#: app/config.py:205
+#: app/config.py:214
 msgctxt "tag"
 msgid "Folk"
 msgstr "民谣"
 
-#: app/config.py:205
+#: app/config.py:214
 msgctxt "tag"
 msgid "Soundtrack"
 msgstr "原声"
 
-#: app/config.py:205 app/config.py:208 app/config.py:210 app/config.py:211
+#: app/config.py:214 app/config.py:217 app/config.py:219 app/config.py:220
 msgctxt "tag"
 msgid "Kids"
 msgstr "儿童"
 
-#: app/config.py:208
+#: app/config.py:217
 msgctxt "tag"
 msgid "Fiction"
 msgstr "小说"
 
-#: app/config.py:208
+#: app/config.py:217
 msgctxt "tag"
 msgid "Non-fiction"
 msgstr "非虚构"
 
-#: app/config.py:208
+#: app/config.py:217
 msgctxt "tag"
 msgid "Cookbook"
 msgstr "食谱"
 
-#: app/config.py:208
+#: app/config.py:217
 msgctxt "tag"
 msgid "Reference"
 msgstr "工具书"
 
-#: app/config.py:209
+#: app/config.py:218
 msgctxt "tag"
 msgid "Signed"
 msgstr "签名本"
 
-#: app/config.py:209
+#: app/config.py:218
 msgctxt "tag"
 msgid "First edition"
 msgstr "初版"
 
-#: app/config.py:209
+#: app/config.py:218
 msgctxt "tag"
 msgid "Book club"
 msgstr "读书会"
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "Movie"
 msgstr "电影"
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "TV series"
 msgstr "电视剧"
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "Documentary"
 msgstr "纪录片"
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "Blu-ray"
 msgstr "蓝光"
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "4K"
 msgstr "4K"
 
-#: app/config.py:211
+#: app/config.py:220
 msgctxt "tag"
 msgid "Multiplayer"
 msgstr "多人"
 
-#: app/config.py:211
+#: app/config.py:220
 msgctxt "tag"
 msgid "Co-op"
 msgstr "合作模式"
 
-#: app/config.py:211
+#: app/config.py:220
 msgctxt "tag"
 msgid "Collector's edition"
 msgstr "典藏版"
 
-#: app/config.py:211
+#: app/config.py:220
 msgctxt "tag"
 msgid "Sealed"
 msgstr "未拆封"
 
-#: app/config.py:212
+#: app/config.py:221
 msgctxt "tag"
 msgid "Family"
 msgstr "家庭"
 
-#: app/config.py:212
+#: app/config.py:221
 msgctxt "tag"
 msgid "Strategy"
 msgstr "策略"
 
-#: app/config.py:212
+#: app/config.py:221
 msgctxt "tag"
 msgid "Party Game"
 msgstr "聚会游戏"
 
-#: app/config.py:212
+#: app/config.py:221
 msgctxt "tag"
 msgid "Puzzle"
 msgstr "解谜"
 
-#: app/config.py:213
+#: app/config.py:222
 msgctxt "tag"
 msgid "Cooperative"
 msgstr "合作"
 
-#: app/config.py:213
+#: app/config.py:222
 msgctxt "tag"
 msgid "Children's Game"
 msgstr "儿童游戏"
 
-#: app/config.py:214
+#: app/config.py:223
 msgctxt "tag"
 msgid "Two-player"
 msgstr "双人"
 
-#: app/config.py:214
+#: app/config.py:223
 msgctxt "tag"
 msgid "Expansion"
 msgstr "扩展"
@@ -875,11 +879,11 @@ msgstr "仍要应用 %(profile)s 吗？"
 msgid "%(feature)s is turned off on this Shelf."
 msgstr "%(feature)s 在此 Shelf 上已关闭。"
 
-#: app/main.py:513
+#: app/main.py:514
 msgid "This page was open for someone else. Reload it and try again."
 msgstr ""
 
-#: app/main.py:1428 app/routers/cover_review.py:279
+#: app/main.py:1429 app/routers/cover_review.py:279
 #: app/routers/cover_review_actions.py:53
 #: app/routers/cover_review_actions.py:234 app/routers/digitization.py:63
 #: app/routers/items.py:889 app/routers/items.py:1247 app/routers/items.py:1389
@@ -906,7 +910,7 @@ msgstr "探索"
 msgid "Tools"
 msgstr "工具"
 
-#: app/nav.py:49 app/templates/browse.html:2 app/templates/browse.html:541
+#: app/nav.py:49 app/templates/browse.html:2 app/templates/browse.html:542
 #: app/templates/fragments/up_next_list.html:64 app/templates/home.html:127
 #: app/templates/location.html:29
 msgid "Browse"
@@ -6402,7 +6406,7 @@ msgstr "列表视图"
 msgid "Tap items to select them for bulk actions such as moving, type/status/series changes, tagging, or deleting."
 msgstr "点选条目即可批量操作：移动、修改类型/状态/系列、打标签或删除。"
 
-#: app/templates/browse.html:224 app/templates/browse.html:562
+#: app/templates/browse.html:224 app/templates/browse.html:563
 #: app/templates/fragments/saved_searches.html:40
 msgid "Saved searches"
 msgstr ""
@@ -6443,12 +6447,12 @@ msgstr "筛选"
 msgid "Search..."
 msgstr "搜索…"
 
-#: app/templates/browse.html:309 app/templates/browse.html:552
+#: app/templates/browse.html:309 app/templates/browse.html:553
 #: app/templates/fragments/filter_counts_oob.html:17
 msgid "All Types"
 msgstr "全部类型"
 
-#: app/templates/browse.html:324 app/templates/browse.html:556
+#: app/templates/browse.html:324 app/templates/browse.html:557
 #: app/templates/fragments/multiple_type_filter.html:2
 msgid "Select multiple types"
 msgstr "多选类型"
@@ -6573,30 +6577,34 @@ msgid "Title Z–A"
 msgstr "标题 Z–A"
 
 #: app/templates/browse.html:482
+msgid "Author (surname)"
+msgstr "作者（姓）"
+
+#: app/templates/browse.html:483
 msgid "Year (Newest)"
 msgstr "年份（从新到旧）"
 
-#: app/templates/browse.html:483
+#: app/templates/browse.html:484
 msgid "Year (Oldest)"
 msgstr "年份（从旧到新）"
 
-#: app/templates/browse.html:484
+#: app/templates/browse.html:485
 msgid "Your Rating"
 msgstr "你的评分"
 
-#: app/templates/browse.html:499
+#: app/templates/browse.html:500
 msgid "Search all my libraries"
 msgstr "搜索我的所有书库"
 
-#: app/templates/browse.html:511
+#: app/templates/browse.html:512
 msgid "Clear all"
 msgstr "全部清除"
 
-#: app/templates/browse.html:559
+#: app/templates/browse.html:560
 msgid "Apply filters"
 msgstr "应用筛选"
 
-#: app/templates/browse.html:575
+#: app/templates/browse.html:576
 #, python-format
 msgid "Showing the first %(shown)s of %(total)s items. Use the filters above to narrow the list; loading more items needs JavaScript."
 msgstr "仅显示 %(total)s 个条目中的前 %(shown)s 个。可用上方的筛选缩小范围；加载更多条目需要 JavaScript。"

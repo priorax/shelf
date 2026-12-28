@@ -29,6 +29,11 @@ def _author_option(html: str) -> tuple[str, str]:
     return m.group(1), m.group(2).strip()
 
 
+def _sort_text(word: str) -> str:
+    """The sort option's text: only "Author" says which name it sorts by."""
+    return "Author (first name)" if word == "Author" else word
+
+
 class TestBrowseCreatorLabel:
     def test_every_music_type_is_artist(self):
         for media_type in MUSIC_MEDIA_TYPES:
@@ -61,11 +66,12 @@ def test_search_header_and_oob_option_follow_the_type(admin_client, seeded, type
     ).text
     assert _author_th(html) == word
     tag, text = _author_option(html)
-    assert text == word
+    assert text == _sort_text(word)
+    assert f'data-creator="{word}"' in tag  # the author chip's prefix, in browse.js
     assert 'hx-swap-oob="true"' in tag
 
 
-@pytest.mark.parametrize("sort, selected", [("author", True), ("title_asc", False), ("newest", False)])
+@pytest.mark.parametrize("sort, selected", [("author", True), ("author_surname", False), ("title_asc", False), ("newest", False)])
 def test_oob_option_is_selected_only_under_the_author_sort(admin_client, seeded, sort, selected):
     html = admin_client.get(f"/api/search?media_type_filter=vinyl&sort={sort}").text
     tag, _ = _author_option(html)
@@ -84,4 +90,7 @@ def test_browse_page_renders_the_static_option_for_the_type(admin_client, seeded
     # The page holds exactly one such option: the static one in the sort select.
     assert html.count('id="sort-option-author"') == 1
     _, text = _author_option(html)
-    assert text == word
+    assert text == _sort_text(word)
+    # The surname sort is the very next option, whatever the type.
+    assert re.search(r'value="author"[^>]*>[^<]*</option>\s*<option[^>]*value="author_surname"[^>]*>'
+                     r'Author \(surname\)</option>', html)

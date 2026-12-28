@@ -13,15 +13,29 @@ owns the column list, the sort keys and the pagination.
 from dataclasses import dataclass
 
 from app import browse_filters
+from app.config import CREATOR_LABELS
 from app.services import lists
 from app.services import tags as tags_svc
+
+# What the surname sort files an item under. Only an "Author" is split: a type
+# that CREATOR_LABELS gives another word (Artist, Developer, ...) sorts by the
+# whole name, since a band has no surname. author_surname() is registered by
+# get_db().
+_SURNAME_KEY = (
+    "CASE WHEN i.media_type IN ("
+    + ", ".join(f"'{media_type}'" for media_type in sorted(CREATOR_LABELS))
+    + ") THEN i.authors ELSE author_surname(i.authors) END"
+)
 
 SORT_OPTIONS = {
     "newest": ("Most Recent", "i.created_at DESC"),
     "oldest": ("Oldest First", "i.created_at ASC"),
     "title_asc": ("Title A–Z", "i.title COLLATE NOCASE ASC"),
     "title_desc": ("Title Z–A", "i.title COLLATE NOCASE DESC"),
-    "author": ("Author", "i.authors COLLATE NOCASE ASC, i.title COLLATE NOCASE ASC"),
+    "author": ("Author (first name)", "i.authors COLLATE NOCASE ASC, i.title COLLATE NOCASE ASC"),
+    "author_surname": ("Author (surname)",
+                       _SURNAME_KEY + " COLLATE NOCASE ASC, "
+                       "i.authors COLLATE NOCASE ASC, i.title COLLATE NOCASE ASC"),
     "year_desc": ("Year (Newest)", "(i.publish_year IS NULL), i.publish_year DESC, i.title COLLATE NOCASE ASC"),
     "year_asc": ("Year (Oldest)", "(i.publish_year IS NULL), i.publish_year ASC, i.title COLLATE NOCASE ASC"),
     "rating": ("Your Rating", "(i.rating IS NULL), i.rating DESC, i.title COLLATE NOCASE ASC"),
