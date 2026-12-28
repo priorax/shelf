@@ -526,20 +526,21 @@ ordinary UPC path, unchanged. If a scan will not resolve, scanning the printed
 ISBN on the copyright page always works.
 
 For a UPC there is no certain prefix, so Shelf reads the product record it
-already fetched — the platform, format, medium or audio wording in the retail
-title (`Nintendo Switch`, `PC CD`, `[DVD]`, `4K UHD`, `CD-ROM`, `Audio CD`)
-first, then the product category, which may name a game (`Video Game Software`) or a
-music CD (`Music CDs`) and nothing else. A category is never enough on its own
+already fetched — the platform, format, medium, vinyl or audio wording in the retail
+title (`Nintendo Switch`, `PC CD`, `[DVD]`, `4K UHD`, `CD-ROM`, `… - Vinyl`, `Audio CD`)
+first, then the product category, which may name a game (`Video Game Software`), a
+music CD (`Music CDs`) or a record (`Records & LPs`) and nothing else. A category is never enough on its own
 to call something a disc, and a category naming a *console* is never enough to
 call something a game — that is the shelf the product sits on, not what the
 product is.
 
-The four title arms are checked in order, and the order matters. A game whose
+The five title arms are checked in order, and the order matters. A game whose
 own subtitle carries a format word (`Alice Madness Returns (PC DVD)`) is a
 game, not a disc. A disc bundle whose own title carries `CD` or `CD-ROM`
 (`Purple Rain [DVD/CD Combo]`, `Terminator 2 [DVD] (includes bonus CD-ROM)`)
 is a disc, not an album and not a game. Each arm runs after the one that
-could be wrong about it.
+could be wrong about it. The word `Vinyl` counts only as a format tag: at the end after
+a dash, in brackets, or beside `LP`. A series called *Vinyl* is not a record.
 
 **Auto** is the default for a new install: it means "read the barcode and
 decide", and it is the one to leave it on. If you have used Shelf before,
@@ -547,9 +548,9 @@ your saved choice is left alone — nothing is silently reinterpreted — and th
 barcode rule above corrects a stale one anyway.
 
 When nothing in the barcode or the product record disagrees with you, your
-choice stands. That still matters for CDs: a music CD is detected on Auto when
-the retail title carries an audio tag (`… - CD`, `Audio CD`) or the category
-names music CDs, but when the record names **neither**, the dropdown is what
+choice stands. That still matters for music: a CD or a record is detected on Auto when
+the retail title carries its tag (`… - CD`, `Audio CD`, `… - Vinyl`) or the category
+names music CDs or records, but when the record names **neither**, the dropdown is what
 says it — and the choice stands.
 
 Books further divide into book, audiobook, eBook, comic / graphic

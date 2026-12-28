@@ -3283,11 +3283,11 @@ provider answer to project, because no provider was asked.
 and runs four tiers in confidence order: an ISBN prefix decides the
 book family outright (the dropdown only picks *among* book / audiobook /
 eBook / comic, which no barcode can distinguish); then platform,
-format, medium and audio markers in the **raw** retail title, unless the title
+format, medium, vinyl and audio markers in the **raw** retail title, unless the title
 is hardware, in which case none of them run; then a category; then a fallback
 whose first arm is the hardware case above.
 
-Tier 2's four arms run in the order **platform → format → medium → audio**,
+Tier 2's five arms run in the order **platform → format → medium → vinyl → audio**,
 and every seam is measured rather than chosen. Platform beats format so
 `Alice Madness Returns (PC DVD)` is a game. Format beats the two arms below it
 because every film title in the probe corpus that carries `CD` is a disc bundle
@@ -3296,6 +3296,11 @@ Blu-ray + Soundtrack CD`), so format-first files all three as discs where a
 later arm would file a concert Blu-ray as an album. `_AUDIO_MARKERS` is
 `["Audio CD", "Compact Disc", "CD"]`, most specific first so the reason names
 the fuller tag.
+
+Vinyl is a pattern (`_VINYL_TAG`), not a marker table, because the bare word is
+also a TV series and a kind of toy. It counts only as a closing field
+(`… - Vinyl`), in brackets or beside `LP`. Tier 3 has the matching `Records & LPs`
+category.
 
 `CD-ROM` is a **medium, not a platform**, and it has its own arm
 (`_MEDIUM_MARKERS`) between format and audio for that reason. It is
@@ -3315,12 +3320,12 @@ carry both (`Terminator 2 [DVD] (includes bonus CD-ROM)`), and while `CD-ROM`
 sat in `_PLATFORM_MARKERS` such a row filed as a video game ahead of its own
 `[DVD]`.
 
-The same predicate gates **all four** of tier 2's arms, not just the platform
+The same predicate gates **all five** of tier 2's arms, not just the platform
 loop it was first written beside. `_match_title_markers` returns nothing at all
 for a hardware title — its first statement is the guard — so no format, medium
 or audio word on that title can decide, and the hardware arm above answers.
-Tier 3's two medium-naming categories still outrank it, which is deliberate: a
-genuine `Software > Video Game Software` or `Music CDs` category is a real
+Tier 3's three medium-naming categories still outrank it, which is deliberate: a
+genuine `Software > Video Game Software`, `Music CDs` or `Records & LPs` category is a real
 detection about a mis-shelved accessory, and re-deciding tier 3 is a different
 question. `G68` is why the guard is the function's first statement rather than
 a wrapper somewhere inside it: an arm added below inherits the guard, and no

@@ -4443,64 +4443,74 @@ msgstr "Shelf n’a pas pu enregistrer une copie de votre bibliothèque actuelle
 msgid "The restore did not finish. Your library is unchanged. The details are in the container's log (docker logs). The Logs page may not have them."
 msgstr ""
 
-#: app/services/detect.py:272
+#: app/services/detect.py:287
 #, python-format
 msgid "Title names the %(name)s platform — filed as Video Game."
 msgstr ""
 
-#: app/services/detect.py:276
+#: app/services/detect.py:291
 #, python-format
 msgid "Title carries a '%(name)s' format tag — filed as DVD / Blu-ray."
 msgstr ""
 
-#: app/services/detect.py:280
+#: app/services/detect.py:295
 #, python-format
 msgid "Title carries a '%(name)s' software-medium tag — filed as Video Game."
 msgstr ""
 
-#: app/services/detect.py:284
+#: app/services/detect.py:298
+#, python-format
+msgid "Title carries a '%(name)s' audio tag — filed as Vinyl."
+msgstr ""
+
+#: app/services/detect.py:302
 #, python-format
 msgid "Title carries a '%(name)s' audio tag — filed as CD."
 msgstr ""
 
-#: app/services/detect.py:359
+#: app/services/detect.py:391
 #, python-format
 msgid "Hint '%(name)s' confirmed by ISBN barcode."
 msgstr ""
 
-#: app/services/detect.py:362
+#: app/services/detect.py:394
 #, python-format
 msgid "ISBN barcodes are books — overriding the '%(name)s' hint to Book."
 msgstr ""
 
-#: app/services/detect.py:363
+#: app/services/detect.py:395
 msgid "ISBN barcode — filed as Book."
 msgstr ""
 
-#: app/services/detect.py:376
+#: app/services/detect.py:408
 #, python-format
 msgid "Category '%(name)s' names video game software — filed as Video Game."
 msgstr ""
 
-#: app/services/detect.py:379
+#: app/services/detect.py:411
 #, python-format
 msgid "Category '%(name)s' names music CDs — filed as CD."
 msgstr ""
 
-#: app/services/detect.py:390
+#: app/services/detect.py:415
+#, python-format
+msgid "Category '%(name)s' names vinyl records — filed as Vinyl."
+msgstr ""
+
+#: app/services/detect.py:426
 msgid "Title names console hardware, not a film or a game — filed as DVD / Blu-ray. Change it on the item if that's wrong."
 msgstr ""
 
-#: app/services/detect.py:418
+#: app/services/detect.py:454
 #, python-format
 msgid "Nothing in the barcode or the product record said otherwise — kept your '%(name)s' choice."
 msgstr ""
 
-#: app/services/detect.py:424
+#: app/services/detect.py:460
 msgid "UPC barcode carried no usable title or category signal — filed as DVD / Blu-ray. Change it on the item if that's wrong."
 msgstr ""
 
-#: app/services/detect.py:428
+#: app/services/detect.py:464
 msgid "Couldn't tell from the barcode — filed as DVD / Blu-ray. Change it on the item if that's wrong."
 msgstr ""
 

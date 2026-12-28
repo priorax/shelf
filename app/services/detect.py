@@ -11,13 +11,14 @@ actually has:
    item. A UPC/EAN that is *not* an ISBN carries no format information by
    itself (a UPC is issued to the retail product, not to "books" or
    "discs"), so it falls through to the next tier instead of deciding here.
-2. Title markers, in four arms: platform names (PS5, Nintendo Switch,
+2. Title markers, in five arms: platform names (PS5, Nintendo Switch,
    PC CD, ...) say video_game; retail format tags ([DVD], Blu-ray, ...) say
-   dvd; software-medium tags (CD-ROM) say video_game; audio tags (Audio CD,
-   Compact Disc, CD) say cd. All four run only when `_is_hardware_title` is
+   dvd; software-medium tags (CD-ROM) say video_game; a vinyl tag ("- Vinyl",
+   "[Vinyl]", "Vinyl LP") says vinyl; audio tags (Audio CD,
+   Compact Disc, CD) say cd. All five run only when `_is_hardware_title` is
    false: this tier **declines to decide a hardware title at all**, because a
    format, medium or audio word on a hardware listing is a shelf-listing
-   artifact rather than evidence about the object (`G68`). The order — platform, format, medium, audio —
+   artifact rather than evidence about the object (`G68`). The order — platform, format, medium, vinyl, audio —
    is load-bearing at every seam and measured at each. Platform before
    format so a game whose title happens to carry a format word in its own
    subtitle (a DVD-ROM PC game) still resolves as a game. Format before
@@ -26,10 +27,10 @@ actually has:
    [DVD/CD Combo]"), so format-first files all three as discs where either
    later arm would file a concert Blu-ray as a game or a CD. Medium before
    audio because the bare "CD" audio marker matches *inside* "CD-ROM".
-3. Category — confirmatory only, and only for video_game and cd. See the two
+3. Category — confirmatory only, and only for video_game, cd and vinyl. See the two
    prohibitions above `_PLATFORM_MARKERS` below; nothing here may decide dvd,
-   and no category *naming a platform* may decide video_game. Both admitted
-   categories name the medium itself.
+   and no category *naming a platform* may decide video_game. Every admitted
+   category names the medium itself.
 4. No signal, in three parts. **First**, recognised hardware: a title
    carrying a hardware word *and* a platform marker or a hardware brand
    (`_is_hardware_title`) is a console, controller or headset. Because tier 2 declines such a title
@@ -222,6 +223,20 @@ _MEDIUM_MARKERS = ["CD-ROM"]
 # a word boundary — which is why `_MEDIUM_MARKERS` above runs first.
 _AUDIO_MARKERS = ["Audio CD", "Compact Disc", "CD"]
 
+# A vinyl *tag*, never the bare word: "Vinyl" is a TV series and "Vinyl Figure"
+# a toy, so a plain token in a `*_MARKERS` table would misfile both. A retail
+# listing writes the format as its own closing field ("… - Vinyl"), in brackets
+# ("(180g Vinyl)") or beside "LP", and only those three shapes count. Runs after
+# the format arm, so a series on disc ("Vinyl: Season 1 [DVD]") stays a disc,
+# and before the audio arm, so a record with a bonus CD stays a record.
+_VINYL_TAG = re.compile(
+    r"\s[-–|]\s*(?:\d*\s*LP\s+)?vinyl(?:\s+(?:LPs?|records?))?\s*$"
+    r"|[(\[][^()\[\]]*(?<!\w)vinyl(?:\s+(?:LPs?|records?))?\s*[)\]]"
+    r"|(?<!\w)vinyl\s+\d*LPs?(?!\w)"
+    r"|(?<!\w)\d*LPs?\s+vinyl(?!\w)",
+    re.IGNORECASE,
+)
+
 
 def _contains_marker(text: str, marker: str) -> bool:
     """Case-insensitive substring match with word-ish boundaries.
@@ -278,6 +293,9 @@ def _match_title_markers(title: str) -> Detection | None:
         if _contains_marker(title, marker):
             return Detection("video_game", _reason(
                 i18n.gettext("Title carries a '%(name)s' software-medium tag — filed as Video Game."), marker), "detected")
+    if _VINYL_TAG.search(title):
+        return Detection("vinyl", _reason(
+            i18n.gettext("Title carries a '%(name)s' audio tag — filed as Vinyl."), "Vinyl"), "detected")
     for marker in _AUDIO_MARKERS:
         if _contains_marker(title, marker):
             return Detection("cd", _reason(
@@ -319,6 +337,20 @@ def _category_decides_cd(category: str) -> bool:
     measured false positives.
     """
     return "music cd" in category.lower()
+
+
+def _category_decides_vinyl(category: str) -> bool:
+    """The same test as `_category_decides_cd`, for its sibling category.
+
+    The retail taxonomy files records under "Media > Music & Sound Recordings >
+    Records & LPs", and has also called that leaf "Vinyl". Both name the medium
+    itself. "Vinyl" counts only as the last field under music, because craft
+    vinyl and vinyl flooring have categories of their own.
+    """
+    fields = [field.strip() for field in category.lower().split(">")]
+    return "records & lps" in fields or (
+        fields[-1] == "vinyl" and any(field.startswith("music") for field in fields[:-1])
+    )
 
 
 def detect_media_type(
@@ -368,8 +400,8 @@ def detect_media_type(
         if matched is not None:
             return matched
 
-    # Tier 3: category. Two admitted values, both naming a medium rather than
-    # a shelf (see the two helpers' docstrings, and the prohibitions above
+    # Tier 3: category. Three admitted values, each naming a medium rather than
+    # a shelf (see the helpers' docstrings, and the prohibitions above
     # `_PLATFORM_MARKERS`). Reached only when tier 2 found nothing.
     if category and _category_decides_video_game(category):
         return Detection("video_game", _reason(
@@ -377,6 +409,10 @@ def detect_media_type(
     if category and _category_decides_cd(category):
         return Detection("cd", _reason(
             i18n.gettext("Category '%(name)s' names music CDs — filed as CD."), category), "detected")
+
+    if category and _category_decides_vinyl(category):
+        return Detection("vinyl", _reason(
+            i18n.gettext("Category '%(name)s' names vinyl records — filed as Vinyl."), category), "detected")
 
     # Tier 4, first: Shelf recognised the item, and recognised it as
     # something it has no media type for. That is a weaker answer than a

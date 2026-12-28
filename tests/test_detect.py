@@ -790,6 +790,48 @@ class TestAMusicDiscIsDetectedAsACD:
         assert d.media_type == hint or hint in set(_BOOK_FAMILY_HINTS_FOR_TEST)
 
 
+class TestARecordIsDetectedAsVinyl:
+    @pytest.mark.parametrize("title", [
+        "Gracie Abrams - The Secret Of Us - Music & Performance - Vinyl",
+        "Fleetwood Mac - Rumours - vinyl",
+        "Rumours - Vinyl LP",
+        "Rumours - 2LP Vinyl",
+        "Rumours [Vinyl]",
+        "Rumours (180g Vinyl)",
+        "Fleetwood Mac Rumours Vinyl LP Reissue",
+        "Rumours (Vinyl + CD) - Vinyl",
+    ])
+    def test_a_vinyl_tag_decides(self, title):
+        d = detect_media_type("upc", "auto", title, None)
+        assert (d.media_type, d.signal) == ("vinyl", "detected")
+
+    @pytest.mark.parametrize("category", [
+        "Media > Music & Sound Recordings > Records & LPs",
+        "Media > Music & Sound Recordings > Vinyl",
+    ])
+    def test_a_records_category_decides_alone(self, category):
+        d = detect_media_type("upc", "auto", "Born in the USA", category)
+        assert (d.media_type, d.signal) == ("vinyl", "detected")
+
+    @pytest.mark.parametrize("title, category", [
+        ("Vinyl", None),
+        ("Vinyl: The Complete First Season", None),
+        ("Funko Pop! Batman Vinyl Figure", None),
+        ("Batman (Vinyl Figure)", None),
+        ("Vinyl Record Cleaner", None),
+        ("Oracal 651", "Arts & Entertainment > Crafts > Vinyl"),
+    ])
+    def test_the_bare_word_is_not_a_tag(self, title, category):
+        d = detect_media_type("upc", "auto", title, category)
+        assert (d.media_type, d.signal) == ("dvd", "none")
+
+    def test_a_format_tag_still_wins(self):
+        assert detect_media_type("upc", "auto", "Woodstock [DVD] - Vinyl", None).media_type == "dvd"
+
+    def test_a_vinyl_tag_beats_a_wrong_hint(self):
+        assert detect_media_type("upc", "cd", "Rumours - Vinyl", None).media_type == "vinyl"
+
+
 def test_every_five_type_book_family_declaration_agrees_with_config():
     """config.BOOK_MEDIA_TYPES is the family's home; the three older five-type
     literals are deferred repoints (design §1) and must not drift from it.

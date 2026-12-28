@@ -14,6 +14,13 @@ All notable changes to Shelf are documented here. The format follows
   than one author sorts by the first one listed. Music, films and games still sort by the
   whole name, so a band is not split.
 
+### Fixed
+
+- **A record scanned on Auto is filed as Vinyl.** Shelf did not know the word, so it filed
+  a record as a DVD and never asked MusicBrainz. Now a title that ends in "Vinyl", has it
+  in brackets or beside "LP", or a product in the "Records & LPs" category, is a record.
+  A film or a toy with "Vinyl" in its name is not.
+
 ## [0.162.1] - 2026-12-27
 
 This release is about scans that were lost. Since 0.148.0, Firefox did not send any code
