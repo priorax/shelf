@@ -887,9 +887,9 @@ msgstr ""
 #: app/routers/cover_review_actions.py:53
 #: app/routers/cover_review_actions.py:234 app/routers/digitization.py:63
 #: app/routers/items.py:889 app/routers/items.py:1247 app/routers/items.py:1389
-#: app/routers/items_board_games.py:449 app/routers/items_covers.py:299
-#: app/routers/items_covers.py:347 app/routers/items_covers.py:381
-#: app/routers/items_covers.py:413 app/routers/items_covers.py:462
+#: app/routers/items_board_games.py:449 app/routers/items_covers.py:302
+#: app/routers/items_covers.py:350 app/routers/items_covers.py:384
+#: app/routers/items_covers.py:416 app/routers/items_covers.py:465
 #: app/routers/items_rating.py:60 app/routers/items_rating.py:73
 #: app/routers/items_reads.py:93 app/routers/items_reads.py:140
 #: app/routers/items_reads.py:167 app/routers/items_reads.py:182
@@ -1440,22 +1440,22 @@ msgstr ""
 
 #: app/routers/cover_review_actions.py:105
 #: app/routers/cover_review_actions.py:166
-#: app/routers/cover_review_actions.py:209 app/routers/items_covers.py:275
-#: app/routers/items_covers.py:363 app/routers/items_covers.py:395
-#: app/routers/items_covers.py:437
+#: app/routers/cover_review_actions.py:209 app/routers/items_covers.py:278
+#: app/routers/items_covers.py:366 app/routers/items_covers.py:398
+#: app/routers/items_covers.py:440
 msgid "Cover updated"
 msgstr ""
 
-#: app/routers/cover_review_actions.py:119 app/routers/items_covers.py:228
-#: app/routers/items_covers.py:273 app/routers/items_covers.py:326
+#: app/routers/cover_review_actions.py:119 app/routers/items_covers.py:231
+#: app/routers/items_covers.py:276 app/routers/items_covers.py:329
 msgid "Failed to download cover"
 msgstr ""
 
-#: app/routers/cover_review_actions.py:158 app/routers/items_covers.py:431
+#: app/routers/cover_review_actions.py:158 app/routers/items_covers.py:434
 msgid "Cover upload failed — needs a JPEG, PNG, GIF or WebP under 10 MB"
 msgstr ""
 
-#: app/routers/cover_review_actions.py:201 app/routers/items_covers.py:387
+#: app/routers/cover_review_actions.py:201 app/routers/items_covers.py:390
 msgid "Could not use that cover URL — use a public HTTPS JPEG, PNG, GIF or WebP under 10 MB"
 msgstr ""
 
@@ -2036,23 +2036,23 @@ msgstr ""
 msgid "This artwork choice has expired or the item has changed. Open Find cover again."
 msgstr ""
 
-#: app/routers/items_covers.py:210
+#: app/routers/items_covers.py:213
 msgid "No valid MusicBrainz release is saved for this item."
 msgstr ""
 
-#: app/routers/items_covers.py:218
+#: app/routers/items_covers.py:221
 msgid "No artwork found for this release."
 msgstr ""
 
-#: app/routers/items_covers.py:220
+#: app/routers/items_covers.py:223
 msgid "The Cover Art Archive is unavailable. Try again later."
 msgstr ""
 
-#: app/routers/items_covers.py:470
+#: app/routers/items_covers.py:473
 msgid "Cover removed"
 msgstr ""
 
-#: app/routers/items_covers.py:570
+#: app/routers/items_covers.py:573
 msgid "Cover retry failed — check server logs"
 msgstr "封面重试失败——请查看服务器日志"
 
@@ -2079,7 +2079,7 @@ msgid "Row %(row)s: %(reason)s"
 msgstr ""
 
 #: app/routers/items_music_scan.py:402 app/routers/items_music_scan.py:406
-#: app/routers/music.py:533
+#: app/routers/music.py:542
 msgid "Could not fetch this release from MusicBrainz"
 msgstr "无法从 MusicBrainz 获取这个发行版"
 
@@ -2401,11 +2401,11 @@ msgstr "无效的册排序"
 msgid "Invalid sort order"
 msgstr "无效的排序"
 
-#: app/routers/music.py:70 app/routers/music.py:529
+#: app/routers/music.py:70 app/routers/music.py:538
 msgid "MusicBrainz is rate-limiting requests. Try again shortly."
 msgstr "MusicBrainz 正在限制请求频率。请稍后重试。"
 
-#: app/routers/music.py:71 app/routers/music.py:539
+#: app/routers/music.py:71 app/routers/music.py:548
 msgid "MusicBrainz could not be reached."
 msgstr "无法连接到 MusicBrainz。"
 
@@ -2413,7 +2413,7 @@ msgstr "无法连接到 MusicBrainz。"
 msgid "MusicBrainz rejected the request."
 msgstr "MusicBrainz 拒绝了请求。"
 
-#: app/routers/music.py:73 app/routers/music.py:531
+#: app/routers/music.py:73 app/routers/music.py:540
 msgid "No matching releases were found."
 msgstr "未找到匹配的发行版。"
 
@@ -2441,84 +2441,84 @@ msgstr "未找到匹配的 Discogs 发行版。"
 msgid "Discogs lookup failed."
 msgstr "Discogs 查询失败。"
 
-#: app/routers/music.py:170 app/templates/music.html:70
+#: app/routers/music.py:179 app/templates/music.html:70
 msgid "Choose format"
 msgstr "选择格式"
 
-#: app/routers/music.py:301
+#: app/routers/music.py:310
 msgid "This release is already in a library or in Trash."
 msgstr "此发行版已在某个书库或回收站中。"
 
-#: app/routers/music.py:336
+#: app/routers/music.py:345
 msgid "This release is already in another library on this server."
 msgstr "这个发行版已在本服务器的另一个书库中。"
 
-#: app/routers/music.py:348
+#: app/routers/music.py:357
 msgid "Choose a music format before adding this release"
 msgstr "添加此发行版前请先选择音乐格式"
 
-#: app/routers/music.py:381 app/routers/periodicals.py:343
+#: app/routers/music.py:390 app/routers/periodicals.py:343
 msgid "Selected location no longer exists"
 msgstr "所选位置已不存在"
 
-#: app/routers/music.py:443 app/routers/music.py:726
+#: app/routers/music.py:452 app/routers/music.py:735
 msgid "Editor role required"
 msgstr "需要编辑者权限"
 
-#: app/routers/music.py:446 app/routers/music.py:718 app/routers/music.py:798
-#: app/routers/music.py:827 app/routers/music.py:854
+#: app/routers/music.py:455 app/routers/music.py:727 app/routers/music.py:807
+#: app/routers/music.py:836 app/routers/music.py:863
 msgid "Music release not found"
 msgstr "未找到音乐发行版"
 
-#: app/routers/music.py:449
+#: app/routers/music.py:458
 msgid "This item already has a MusicBrainz release."
 msgstr "此条目已关联 MusicBrainz 发行版。"
 
-#: app/routers/music.py:464
+#: app/routers/music.py:473
 msgid "The release format does not match this item."
 msgstr "发行版的格式与此条目不符。"
 
-#: app/routers/music.py:517
+#: app/routers/music.py:526
 msgid "Choose a release or enter a search term."
 msgstr "请选择发行版或输入搜索词。"
 
-#: app/routers/music.py:542
+#: app/routers/music.py:551
 msgid "This release has no complete track listing on MusicBrainz, so it cannot be matched."
 msgstr "MusicBrainz 上没有此发行版的完整曲目列表，因此无法匹配。"
 
-#: app/routers/music.py:545 app/routers/music.py:562
+#: app/routers/music.py:554 app/routers/music.py:571
 msgid "MusicBrainz returned invalid release details."
 msgstr "MusicBrainz 返回的发行版信息无效。"
 
-#: app/routers/music.py:569
+#: app/routers/music.py:578
 msgid "This review is no longer valid. Review the release again."
 msgstr "此预览已失效。请重新核对发行版。"
 
-#: app/routers/music.py:613 app/routers/music.py:675 app/routers/music.py:829
+#: app/routers/music.py:622 app/routers/music.py:684 app/routers/music.py:838
 msgid "The release could not be saved. No changes were made."
 msgstr "无法保存发行版。未作任何更改。"
 
-#: app/routers/music.py:649
+#: app/routers/music.py:658
 msgid "This item has no MusicBrainz release to refresh."
 msgstr ""
 
-#: app/routers/music.py:654
+#: app/routers/music.py:663
 msgid "MusicBrainz has no release with this id."
 msgstr ""
 
-#: app/routers/music.py:741
+#: app/routers/music.py:750
 msgid "Discogs is not configured. Add a token in Settings → Integrations."
 msgstr "尚未配置 Discogs。请在「设置 → 集成」中添加令牌。"
 
-#: app/routers/music.py:800
+#: app/routers/music.py:809
 msgid "Discogs is not configured"
 msgstr "尚未配置 Discogs"
 
-#: app/routers/music.py:805 app/routers/music.py:807
+#: app/routers/music.py:814 app/routers/music.py:816
 msgid "Invalid Discogs release id"
 msgstr "无效的 Discogs 发行版 ID"
 
-#: app/routers/music.py:816
+#: app/routers/music.py:825
 msgid "Discogs did not return a concrete release"
 msgstr "Discogs 未返回具体的发行版"
 
@@ -4922,19 +4922,23 @@ msgstr "请先移动或移除子位置"
 msgid "Unknown related-media link type"
 msgstr "未知的关联媒体关系类型"
 
-#: app/services/music_cover_picker.py:85
+#: app/services/music_cover_picker.py:87
+msgid "Album cover from another release"
+msgstr ""
+
+#: app/services/music_cover_picker.py:90
 msgid "Front"
 msgstr ""
 
-#: app/services/music_cover_picker.py:87
+#: app/services/music_cover_picker.py:92
 msgid "Back"
 msgstr ""
 
-#: app/services/music_cover_picker.py:89
+#: app/services/music_cover_picker.py:94
 msgid "Disc"
 msgstr ""
 
-#: app/services/music_cover_picker.py:91 app/templates/item_edit.html:102
+#: app/services/music_cover_picker.py:96 app/templates/item_edit.html:102
 #: app/templates/item_edit.html:224
 msgid "Artwork"
 msgstr "封面"

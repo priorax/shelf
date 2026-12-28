@@ -3131,7 +3131,10 @@ a retail UPC and neither produces a plain `items` row:
   **Metadata pipeline** below). It is a lookup of a *release*, not of a title, which
   is why the side tables above are keyed on the release MBID rather than on
   anything Shelf invents. `services/music_catalog.py` is what writes the item and
-  its four tables in one transaction.
+  its four tables in one transaction. Artwork comes from the exact release;
+  only when that has no front image does `group_cover_art` ask for the Release
+  Group's, so the image may belong to another pressing while the release row
+  never does.
 - **The ISSN portal** (`services/issn_portal.py`) resolves a 977 barcode's ISSN
   to a publication. `services/periodical_scan.py` reads the EAN and its
   supplement digits, and **the supplement is deliberately not trusted** to fill

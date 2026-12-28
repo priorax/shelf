@@ -203,13 +203,16 @@ def _stale_artwork():
 async def _music_picker(request, item_id, *, failed_url=None):
     with get_db() as db:
         item, rid, state = _music_target(db, request, item_id)
+        release = db.execute(
+            "SELECT musicbrainz_release_group_id FROM music_releases WHERE item_id = ?", (item_id,)).fetchone()
+    gid = music_cover_picker.release_id(release["musicbrainz_release_group_id"]) if release else None
     candidates = []
     if state is None:
         note = features.disabled_message("music")
     elif not rid:
         note = i18n.gettext("No valid MusicBrainz release is saved for this item.")
     else:
-        result = await music_cover_picker.choices(rid, state)
+        result = await music_cover_picker.choices(rid, state, gid)
         with get_db() as db:
             if _music_target(db, request, item_id)[2] != state:
                 return _stale_artwork()
@@ -237,7 +240,7 @@ async def cover_thumbnail(request: Request, item_id: RowId, url: str = "", previ
         _, rid, state = _music_target(db, request, item_id)
     if not rid or not music_cover_picker.valid_choice(state, url, preview, preview=True):
         raise HTTPException(404)
-    content = await music_cover_picker.download(url, rid, preview=True)
+    content = await music_cover_picker.download(url, music_cover_picker.image_release(url) or rid, preview=True)
     if not content:
         raise HTTPException(404)
     with get_db() as db:
@@ -254,7 +257,7 @@ async def _select_artwork(request, item_id, url, choice):
         return features._refusal(request, "music")
     if not rid or not music_cover_picker.valid_choice(state, url, choice):
         return _stale_artwork()
-    content = await music_cover_picker.download(url, rid)
+    content = await music_cover_picker.download(url, music_cover_picker.image_release(url) or rid)
     if content is None:
         return await _music_picker(request, item_id, failed_url=url)
     try:

@@ -14,6 +14,9 @@ from app import auth, config, i18n
 from app.services import covers, musicbrainz, outbound, provider_result
 
 
+_UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+
+
 def release_id(value) -> str | None:
     if isinstance(value, str) and len(value) == 36:
         try:
@@ -80,6 +83,8 @@ def _image(url, rid):
 
 
 def _label(image):
+    if image.get("album"):
+        return i18n.gettext("Album cover from another release")
     types = image["types"]
     if image["front"] or "Front" in types:
         label = i18n.gettext("Front")
@@ -93,11 +98,37 @@ def _label(image):
     return f"{label} · {comment}" if comment else label
 
 
-async def choices(rid: str, state: str):
+def image_release(url) -> str | None:
+    """The release an archive image belongs to, read from its own address.
+
+    The album's cover comes from another pressing than the item's, so a signed
+    choice is downloaded for the release its URL names, not the item's.
+    """
+    match = re.search(rf"/(?:release/|items/mbid-)({_UUID})/", url if isinstance(url, str) else "")
+    return release_id(match[1]) if match else None
+
+
+async def _album_cover(gid: str, client):
+    """The Release Group's front image, as `cover_art` answers for a release."""
+    result = await musicbrainz.group_cover_art(gid, client)
+    if not result.found:
+        return result
+    return result.with_payload([
+        dict(image, album=True) for image in result.payload[:1] if image_release(image["cover_url"])
+    ])
+
+
+async def choices(rid: str, state: str, gid: str | None = None):
+    """The pressing's images, led by the album's cover when it has no front of its own."""
     async def check_host(request):
-        if (str(request.url) != f"{config.coverart_url()}/release/{rid}"
-                and not str(request.url).startswith(f"https://archive.org/download/mbid-{rid}/")
-                and not (_archive_host(request.url) and f"/items/mbid-{rid}/" in request.url.path)):
+        url = str(request.url)
+        if url == f"{config.coverart_url()}/release/{rid}" or (
+                gid and url == f"{config.coverart_url()}/release-group/{gid}"):
+            return
+        # The album's index redirects to whichever pressing holds its cover.
+        owner = _UUID if gid else rid
+        if (not re.match(rf"https://archive\.org/download/mbid-{owner}/", url)
+                and not (_archive_host(request.url) and re.search(rf"/items/mbid-{owner}/", request.url.path))):
             raise ValueError("Unexpected archive redirect")
 
     try:
@@ -105,6 +136,12 @@ async def choices(rid: str, state: str):
             timeout=config.HTTP_TIMEOUT, event_hooks={"request": [check_host]},
         ) as client:
             result = await musicbrainz.cover_art(rid, client)
+            if gid and result.found and not any(image["front"] for image in result.payload):
+                album = await _album_cover(gid, client)
+                if album.found:
+                    result = result.with_payload(album.payload + result.payload)
+                elif not result.payload:
+                    result = album
     except (TimeoutError, httpx.HTTPError, ValueError, RecursionError):
         return provider_result.transport_failed("coverartarchive")
     if not result.found:
@@ -113,7 +150,8 @@ async def choices(rid: str, state: str):
     candidates = {}
     for image in result.payload:
         url, thumb = image["cover_url"], image["thumbnail"]
-        if url in candidates or not _image(url, rid) or not _image(thumb, rid):
+        owner = image_release(url) if image.get("album") else rid
+        if url in candidates or not _image(url, owner) or not _image(thumb, owner):
             continue
         candidates[url] = dict(url=url, thumbnail=thumb, label=_label(image),
                                preview=f"{expires}.{_signature(state, thumb, expires, preview=True)}",

@@ -335,7 +335,7 @@ async def file_scan(request: Request, templates, *, release: dict | None, title:
     cover_path = None
     if release_id:
         # Refuses to overwrite a cover, so a restored row keeps the user's.
-        await music._apply_bound_release_artwork(item_id, release_id)
+        await music._apply_bound_release_artwork(item_id, release)
         with get_db() as db:
             row = db.execute("SELECT cover_path FROM items_live WHERE id = ?", (item_id,)).fetchone()
         cover_path = row["cover_path"] if row else None

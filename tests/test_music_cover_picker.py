@@ -325,3 +325,91 @@ def test_commit_failure_never_rolls_back_a_newer_upload(existing):
     with pytest.raises(sqlite3.OperationalError, match="failed commit"):
         covers.store_cover("1.jpg", NEW, commit=fail)
     assert _files() == {"1.jpg": upload}
+
+
+# The album's cover, for a pressing with no front image of its own
+GID = "c0de0000-0000-4000-8000-000000000999"
+GROUP = f"https://coverartarchive.org/release-group/{GID}"
+ALBUM = f"https://coverartarchive.org/release/{OTHER}/9-1200.jpg"
+ALBUM_ART = {"release": f"https://musicbrainz.org/release/{OTHER}", "images": [
+    {"image": f"https://coverartarchive.org/release/{OTHER}/9.jpg", "front": True, "thumbnails": {"1200": ALBUM}}]}
+
+
+@pytest.fixture
+def grouped(db, item):
+    db.execute("UPDATE music_releases SET musicbrainz_release_group_id=? WHERE item_id=?", (GID, item))
+    db.commit()
+    return item
+
+
+def test_a_pressing_without_artwork_offers_and_saves_the_albums_cover(editor_client, grouped, archive):
+    stored = f"https://archive.org/download/mbid-{OTHER}/index.json"
+    archive.get(INDEX).respond(404)
+    archive.get(GROUP).respond(307, headers={"Location": stored})
+    archive.get(stored).respond(200, json=ALBUM_ART)
+    archive.get(ALBUM).respond(200, content=NEW)
+    page = _search(editor_client, grouped)
+    assert "Album cover from another release" in page.text
+    choice = next(c for c in _choices(page) if c["url"] == ALBUM)
+    assert _select(editor_client, grouped, choice).status_code == 200
+    assert _files() == {f"{grouped}.jpg": NEW}
+
+
+def test_the_album_cover_joins_a_pressings_other_images(editor_client, grouped, archive):
+    archive.get(INDEX).respond(200, json={"images": [ART["images"][1]]})
+    archive.get(GROUP).respond(200, json=ALBUM_ART)
+    assert [c["url"] for c in _choices(_search(editor_client, grouped))] == [ALBUM, BACK]
+
+
+def test_a_pressing_with_a_front_image_never_asks_for_the_albums(editor_client, grouped, archive):
+    assert len(_choices(_search(editor_client, grouped))) == 3
+    assert [str(c.request.url) for c in archive.calls] == [INDEX]
+
+
+@pytest.mark.parametrize("group_status, expected", [(404, "No artwork found"), (503, "unavailable")])
+def test_no_album_cover_either(editor_client, grouped, archive, group_status, expected):
+    archive.get(INDEX).respond(404)
+    archive.get(GROUP).respond(group_status)
+    page = _search(editor_client, grouped)
+    assert expected in page.text and not _choices(page)
+
+
+def test_an_unsigned_image_of_another_release_is_still_refused(editor_client, grouped, archive):
+    assert _select(editor_client, grouped, {"url": ALBUM, "artwork": "9999999999.00"}).status_code == 409
+    assert not archive.calls
+
+
+@pytest.mark.parametrize("own, group_status, expected", [
+    ({"images": []}, 200, ALBUM),
+    ({"images": [ART["images"][1]]}, 200, ALBUM),
+    ({"images": [ART["images"][1]]}, 404, BACK),
+    (ART, 200, f"{INDEX}/1.jpg"),
+])
+async def test_an_added_release_takes_its_own_front_then_the_albums_then_any(
+        db, grouped, archive, monkeypatch, own, group_status, expected):
+    from app.routers import music
+
+    covers.set_item_cover(db, grouped, None, touch=False)
+    db.commit()
+    archive.get(INDEX).respond(200, json=own)
+    archive.get(GROUP).respond(group_status, json=ALBUM_ART)
+    asked = []
+
+    async def download(item_id, url, client, *, into):
+        asked.append(url)
+
+    monkeypatch.setattr(covers, "_download_to_item", download)
+    await music._apply_bound_release_artwork(
+        grouped, {"musicbrainz_release_id": "incoming", "musicbrainz_release_group_id": None})
+    assert asked == [expected]
+
+
+async def test_a_failing_archive_is_not_asked_for_the_album(db, grouped, archive):
+    from app.routers import music
+
+    covers.set_item_cover(db, grouped, None, touch=False)
+    db.commit()
+    archive.get(INDEX).respond(400)
+    group = archive.get(GROUP).respond(200, json=ALBUM_ART)
+    await music._apply_release_artwork(grouped, RID, GID)
+    assert not group.called

@@ -350,7 +350,38 @@ async def cover_art(
         return provider_result.transport_failed("coverartarchive")
     if "release" in result.payload and _https(result.payload["release"]) != f"https://musicbrainz.org/release/{release_id}":
         return provider_result.transport_failed("coverartarchive")
-    images = result.payload["images"]
+    return result.with_payload(_art_candidates(result.payload["images"]))
+
+
+async def group_cover_art(
+    group_id: str, client: httpx.AsyncClient
+) -> provider_result.ProviderResult:
+    """The front image the archive shows for a whole Release Group.
+
+    The album's cover, from whichever pressing the MusicBrainz community chose,
+    for a pressing that has none of its own. Only a front image: another
+    pressing's back or disc would describe the wrong object.
+    """
+    group_id = (group_id or "").strip()
+    if not group_id:
+        return provider_result.no_match("coverartarchive")
+    result = await _request_json(
+        client,
+        f"{config.coverart_url()}/release-group/{group_id}",
+        provider="coverartarchive",
+        follow_redirects=True,
+    )
+    if not result.found:
+        if result.status == 404:
+            return provider_result.found("coverartarchive", [], status=404)
+        return result
+    if not isinstance(result.payload, dict) or not isinstance(result.payload.get("images"), list):
+        return provider_result.transport_failed("coverartarchive")
+    return result.with_payload([c for c in _art_candidates(result.payload["images"]) if c["front"]])
+
+
+def _art_candidates(images: list) -> list[dict]:
+    """The archive's image list as Shelf's candidates, front first and back last."""
     candidates: list[dict] = []
     for image in images:
         if not isinstance(image, dict) or not isinstance(image.get("image"), str):
@@ -379,4 +410,4 @@ async def cover_art(
             "source": "Cover Art Archive",
         })
     candidates.sort(key=lambda c: (not c["front"], c["back"]))
-    return result.with_payload(candidates)
+    return candidates

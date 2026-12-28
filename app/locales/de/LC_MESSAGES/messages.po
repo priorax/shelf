@@ -891,9 +891,9 @@ msgstr "Diese Seite war für jemand anderen geöffnet. Lade sie neu und versuche
 #: app/routers/cover_review_actions.py:53
 #: app/routers/cover_review_actions.py:234 app/routers/digitization.py:63
 #: app/routers/items.py:889 app/routers/items.py:1247 app/routers/items.py:1389
-#: app/routers/items_board_games.py:449 app/routers/items_covers.py:299
-#: app/routers/items_covers.py:347 app/routers/items_covers.py:381
-#: app/routers/items_covers.py:413 app/routers/items_covers.py:462
+#: app/routers/items_board_games.py:449 app/routers/items_covers.py:302
+#: app/routers/items_covers.py:350 app/routers/items_covers.py:384
+#: app/routers/items_covers.py:416 app/routers/items_covers.py:465
 #: app/routers/items_rating.py:60 app/routers/items_rating.py:73
 #: app/routers/items_reads.py:93 app/routers/items_reads.py:140
 #: app/routers/items_reads.py:167 app/routers/items_reads.py:182
@@ -1444,22 +1444,22 @@ msgstr "Exemplar #%(n)s ist zurück"
 
 #: app/routers/cover_review_actions.py:105
 #: app/routers/cover_review_actions.py:166
-#: app/routers/cover_review_actions.py:209 app/routers/items_covers.py:275
-#: app/routers/items_covers.py:363 app/routers/items_covers.py:395
-#: app/routers/items_covers.py:437
+#: app/routers/cover_review_actions.py:209 app/routers/items_covers.py:278
+#: app/routers/items_covers.py:366 app/routers/items_covers.py:398
+#: app/routers/items_covers.py:440
 msgid "Cover updated"
 msgstr "Cover geändert"
 
-#: app/routers/cover_review_actions.py:119 app/routers/items_covers.py:228
-#: app/routers/items_covers.py:273 app/routers/items_covers.py:326
+#: app/routers/cover_review_actions.py:119 app/routers/items_covers.py:231
+#: app/routers/items_covers.py:276 app/routers/items_covers.py:329
 msgid "Failed to download cover"
 msgstr "Das Cover konnte nicht heruntergeladen werden"
 
-#: app/routers/cover_review_actions.py:158 app/routers/items_covers.py:431
+#: app/routers/cover_review_actions.py:158 app/routers/items_covers.py:434
 msgid "Cover upload failed — needs a JPEG, PNG, GIF or WebP under 10 MB"
 msgstr "Hochladen fehlgeschlagen – das Cover muss ein JPEG, PNG, GIF oder WebP unter 10 MB sein"
 
-#: app/routers/cover_review_actions.py:201 app/routers/items_covers.py:387
+#: app/routers/cover_review_actions.py:201 app/routers/items_covers.py:390
 msgid "Could not use that cover URL — use a public HTTPS JPEG, PNG, GIF or WebP under 10 MB"
 msgstr "Diese Cover-Adresse geht nicht – nimm ein öffentliches JPEG, PNG, GIF oder WebP unter 10 MB über HTTPS"
 
@@ -2046,23 +2046,23 @@ msgstr "Nutze auf der Eintragsseite „Cover suchen“, um die Bilder der gespei
 msgid "This artwork choice has expired or the item has changed. Open Find cover again."
 msgstr "Diese Bildauswahl ist abgelaufen oder der Eintrag hat sich geändert. Öffne „Cover suchen“ erneut."
 
-#: app/routers/items_covers.py:210
+#: app/routers/items_covers.py:213
 msgid "No valid MusicBrainz release is saved for this item."
 msgstr "Für diesen Eintrag ist keine gültige MusicBrainz-Veröffentlichung gespeichert."
 
-#: app/routers/items_covers.py:218
+#: app/routers/items_covers.py:221
 msgid "No artwork found for this release."
 msgstr "Für diese Veröffentlichung wurde kein Bild gefunden."
 
-#: app/routers/items_covers.py:220
+#: app/routers/items_covers.py:223
 msgid "The Cover Art Archive is unavailable. Try again later."
 msgstr "Das Cover Art Archive ist nicht verfügbar. Versuch es später noch mal."
 
-#: app/routers/items_covers.py:470
+#: app/routers/items_covers.py:473
 msgid "Cover removed"
 msgstr "Cover entfernt"
 
-#: app/routers/items_covers.py:570
+#: app/routers/items_covers.py:573
 msgid "Cover retry failed — check server logs"
 msgstr "Erneuter Coverabruf fehlgeschlagen – prüfe die Server-Protokolle"
 
@@ -2089,7 +2089,7 @@ msgid "Row %(row)s: %(reason)s"
 msgstr "Zeile %(row)s: %(reason)s"
 
 #: app/routers/items_music_scan.py:402 app/routers/items_music_scan.py:406
-#: app/routers/music.py:533
+#: app/routers/music.py:542
 msgid "Could not fetch this release from MusicBrainz"
 msgstr "Diese Veröffentlichung konnte nicht von MusicBrainz abgerufen werden"
 
@@ -2413,11 +2413,11 @@ msgstr "Ungültige Reihenfolge der Exemplare"
 msgid "Invalid sort order"
 msgstr "Ungültige Sortierung"
 
-#: app/routers/music.py:70 app/routers/music.py:529
+#: app/routers/music.py:70 app/routers/music.py:538
 msgid "MusicBrainz is rate-limiting requests. Try again shortly."
 msgstr "MusicBrainz begrenzt gerade die Anfragen. Versuche es gleich noch einmal."
 
-#: app/routers/music.py:71 app/routers/music.py:539
+#: app/routers/music.py:71 app/routers/music.py:548
 msgid "MusicBrainz could not be reached."
 msgstr "MusicBrainz war nicht erreichbar."
 
@@ -2425,7 +2425,7 @@ msgstr "MusicBrainz war nicht erreichbar."
 msgid "MusicBrainz rejected the request."
 msgstr "MusicBrainz hat die Anfrage abgelehnt."
 
-#: app/routers/music.py:73 app/routers/music.py:531
+#: app/routers/music.py:73 app/routers/music.py:540
 msgid "No matching releases were found."
 msgstr "Keine passenden Veröffentlichungen gefunden."
 
@@ -2453,84 +2453,84 @@ msgstr "Keine passenden Veröffentlichungen auf Discogs gefunden."
 msgid "Discogs lookup failed."
 msgstr "Die Abfrage bei Discogs ist fehlgeschlagen."
 
-#: app/routers/music.py:170 app/templates/music.html:70
+#: app/routers/music.py:179 app/templates/music.html:70
 msgid "Choose format"
 msgstr "Format wählen"
 
-#: app/routers/music.py:301
+#: app/routers/music.py:310
 msgid "This release is already in a library or in Trash."
 msgstr "Diese Veröffentlichung ist bereits in einer Bibliothek oder im Papierkorb."
 
-#: app/routers/music.py:336
+#: app/routers/music.py:345
 msgid "This release is already in another library on this server."
 msgstr "Diese Veröffentlichung ist auf diesem Server schon in einer anderen Bibliothek."
 
-#: app/routers/music.py:348
+#: app/routers/music.py:357
 msgid "Choose a music format before adding this release"
 msgstr "Wähle ein Musikformat, bevor du diese Veröffentlichung hinzufügst"
 
-#: app/routers/music.py:381 app/routers/periodicals.py:343
+#: app/routers/music.py:390 app/routers/periodicals.py:343
 msgid "Selected location no longer exists"
 msgstr "Der gewählte Ort existiert nicht mehr"
 
-#: app/routers/music.py:443 app/routers/music.py:726
+#: app/routers/music.py:452 app/routers/music.py:735
 msgid "Editor role required"
 msgstr "Bearbeitungsrecht erforderlich"
 
-#: app/routers/music.py:446 app/routers/music.py:718 app/routers/music.py:798
-#: app/routers/music.py:827 app/routers/music.py:854
+#: app/routers/music.py:455 app/routers/music.py:727 app/routers/music.py:807
+#: app/routers/music.py:836 app/routers/music.py:863
 msgid "Music release not found"
 msgstr "Musik-Veröffentlichung nicht gefunden"
 
-#: app/routers/music.py:449
+#: app/routers/music.py:458
 msgid "This item already has a MusicBrainz release."
 msgstr "Dieser Eintrag ist bereits mit einer MusicBrainz-Veröffentlichung verknüpft."
 
-#: app/routers/music.py:464
+#: app/routers/music.py:473
 msgid "The release format does not match this item."
 msgstr "Das Format der Veröffentlichung passt nicht zu diesem Eintrag."
 
-#: app/routers/music.py:517
+#: app/routers/music.py:526
 msgid "Choose a release or enter a search term."
 msgstr "Wähle eine Veröffentlichung aus oder gib einen Suchbegriff ein."
 
-#: app/routers/music.py:542
+#: app/routers/music.py:551
 msgid "This release has no complete track listing on MusicBrainz, so it cannot be matched."
 msgstr "Für diese Veröffentlichung fehlt auf MusicBrainz eine vollständige Titelliste. Sie kann daher nicht zugeordnet werden."
 
-#: app/routers/music.py:545 app/routers/music.py:562
+#: app/routers/music.py:554 app/routers/music.py:571
 msgid "MusicBrainz returned invalid release details."
 msgstr "MusicBrainz hat ungültige Angaben zur Veröffentlichung geliefert."
 
-#: app/routers/music.py:569
+#: app/routers/music.py:578
 msgid "This review is no longer valid. Review the release again."
 msgstr "Diese Vorschau ist nicht mehr gültig. Prüfe die Veröffentlichung erneut."
 
-#: app/routers/music.py:613 app/routers/music.py:675 app/routers/music.py:829
+#: app/routers/music.py:622 app/routers/music.py:684 app/routers/music.py:838
 msgid "The release could not be saved. No changes were made."
 msgstr "Die Veröffentlichung konnte nicht gespeichert werden. Es wurde nichts geändert."
 
-#: app/routers/music.py:649
+#: app/routers/music.py:658
 msgid "This item has no MusicBrainz release to refresh."
 msgstr "Dieser Eintrag hat keine MusicBrainz-Veröffentlichung, die aktualisiert werden kann."
 
-#: app/routers/music.py:654
+#: app/routers/music.py:663
 msgid "MusicBrainz has no release with this id."
 msgstr "MusicBrainz hat keine Veröffentlichung mit dieser ID."
 
-#: app/routers/music.py:741
+#: app/routers/music.py:750
 msgid "Discogs is not configured. Add a token in Settings → Integrations."
 msgstr "Discogs ist nicht eingerichtet. Trage ein Token unter Einstellungen → Integrationen ein."
 
-#: app/routers/music.py:800
+#: app/routers/music.py:809
 msgid "Discogs is not configured"
 msgstr "Discogs ist nicht eingerichtet"
 
-#: app/routers/music.py:805 app/routers/music.py:807
+#: app/routers/music.py:814 app/routers/music.py:816
 msgid "Invalid Discogs release id"
 msgstr "Ungültige Discogs-Veröffentlichungs-ID"
 
-#: app/routers/music.py:816
+#: app/routers/music.py:825
 msgid "Discogs did not return a concrete release"
 msgstr "Discogs hat keine konkrete Veröffentlichung zurückgegeben"
 
@@ -4937,19 +4937,23 @@ msgstr "Verschiebe oder entferne zuerst die untergeordneten Orte"
 msgid "Unknown related-media link type"
 msgstr "Unbekannter Verknüpfungstyp für verwandte Medien"
 
-#: app/services/music_cover_picker.py:85
+#: app/services/music_cover_picker.py:87
+msgid "Album cover from another release"
+msgstr "Albumcover einer anderen Veröffentlichung"
+
+#: app/services/music_cover_picker.py:90
 msgid "Front"
 msgstr "Vorderseite"
 
-#: app/services/music_cover_picker.py:87
+#: app/services/music_cover_picker.py:92
 msgid "Back"
 msgstr "Rückseite"
 
-#: app/services/music_cover_picker.py:89
+#: app/services/music_cover_picker.py:94
 msgid "Disc"
 msgstr "Disc"
 
-#: app/services/music_cover_picker.py:91 app/templates/item_edit.html:102
+#: app/services/music_cover_picker.py:96 app/templates/item_edit.html:102
 #: app/templates/item_edit.html:224
 msgid "Artwork"
 msgstr "Cover"

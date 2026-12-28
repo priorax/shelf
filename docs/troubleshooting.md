@@ -287,12 +287,12 @@ card, not the log, is where to check first.
 
 ## Find cover finds nothing for a music item
 
-**Find cover** shows only the artwork of the exact MusicBrainz release saved on
-the item. *"No valid MusicBrainz release is saved for this item."* means the
+**Find cover** shows the artwork of the exact MusicBrainz release saved on
+the item, with the album's own cover when that release has no front image. *"No valid MusicBrainz release is saved for this item."* means the
 item was entered by hand or never matched:
 [match it to a release](user-guide/music.md#match-an-existing-item-to-a-release)
 first. *"No artwork found for this release."* means the Cover Art Archive has
-none for that pressing. In both cases you can paste an image URL or upload a
+none for that pressing or for the album. In both cases you can paste an image URL or upload a
 file.
 
 ## Find cover finds nothing for a DVD or a game

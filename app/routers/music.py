@@ -90,8 +90,11 @@ def _music_types_sql() -> tuple[str, tuple[str, ...]]:
     return ",".join("?" for _ in values), values
 
 
-async def _apply_release_artwork(item_id: int, release_id: str) -> None:
+async def _apply_release_artwork(item_id: int, release_id: str, group_id: str | None = None) -> None:
     """Fill a missing cover from Cover Art Archive without overwriting one.
+
+    This pressing's front image, else the album's (its Release Group's), else
+    whatever image the pressing has. An archive that fails is not asked again.
 
     The release is already filed, so a covers folder that cannot be read or
     written costs the artwork and nothing else.
@@ -106,6 +109,9 @@ async def _apply_release_artwork(item_id: int, release_id: str) -> None:
             art = await musicbrainz.cover_art(release_id, client)
             candidates = art.payload if art.found else []
             front = next((c for c in candidates if c.get("front")), None)
+            if not front and art.found and group_id:
+                album = await musicbrainz.group_cover_art(group_id, client)
+                front = album.payload[0] if album.found and album.payload else None
             chosen = front or (candidates[0] if candidates else None)
             if not chosen:
                 return
@@ -116,7 +122,7 @@ async def _apply_release_artwork(item_id: int, release_id: str) -> None:
         logger.warning("Could not store the artwork of item %s", item_id, exc_info=True)
 
 
-async def _apply_bound_release_artwork(item_id: int, release_id: str) -> None:
+async def _apply_bound_release_artwork(item_id: int, release: dict) -> None:
     """Artwork for the release the row is bound to, not the one just asked for.
 
     A restore keeps the stored `music_releases` row, which may name another
@@ -125,9 +131,12 @@ async def _apply_bound_release_artwork(item_id: int, release_id: str) -> None:
     """
     with get_db() as db:
         row = db.execute(
-            "SELECT musicbrainz_release_id FROM music_releases WHERE item_id = ?", (item_id,)
+            "SELECT musicbrainz_release_id, musicbrainz_release_group_id FROM music_releases WHERE item_id = ?",
+            (item_id,),
         ).fetchone()
-    await _apply_release_artwork(item_id, (row["musicbrainz_release_id"] if row else None) or release_id)
+    source = dict(row) if row and row["musicbrainz_release_id"] else release
+    await _apply_release_artwork(
+        item_id, source["musicbrainz_release_id"], source.get("musicbrainz_release_group_id"))
 
 
 @router.get("/music")
@@ -390,7 +399,7 @@ async def add_music_release(
     # Artwork runs either way: `_apply_release_artwork` already refuses to
     # overwrite an existing cover, so a restored row keeps the user's and a
     # restored row that never had one still gets artwork.
-    await _apply_bound_release_artwork(item_id, found_id)
+    await _apply_bound_release_artwork(item_id, {**release, "musicbrainz_release_id": found_id})
     flag = "?restored=1" if restored else ""
     return RedirectResponse(f"/music/item/{item_id}{flag}", status_code=303)
 
@@ -682,7 +691,7 @@ async def refresh_music_release(
     if refusal:
         return _item_refused(request, item_id, 409, refusal)
 
-    await _apply_release_artwork(item_id, found_id)
+    await _apply_release_artwork(item_id, found_id, refreshed.get("musicbrainz_release_group_id"))
     return RedirectResponse(f"/music/item/{item_id}", status_code=303)
 
 

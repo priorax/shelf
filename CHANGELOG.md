@@ -13,6 +13,10 @@ All notable changes to Shelf are documented here. The format follows
   is the last word of the name, so "Ursula K. Le Guin" sorts under G. A book with more
   than one author sorts by the first one listed. Music, films and games still sort by the
   whole name, so a band is not split.
+- **A record whose exact pressing has no cover gets the album's.** When the Cover Art
+  Archive has no front image for the release you scanned or added, Shelf now uses the one
+  it shows for the album as a whole. **Find cover** offers it too, marked **Album cover
+  from another release**. For an item you already have, use **Refresh** or **Find cover**.
 
 ### Fixed
 
