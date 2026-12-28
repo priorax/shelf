@@ -20,8 +20,8 @@ path (TMDb) climbs that ladder. The game path (IGDB) does not: it sends
 `game_queries`, at most two queries built from the title's first field, with no
 shortening rungs.
 
-`clean_title`, `search_queries`, `strip_game_words`, `game_title_fields` and
-`game_queries` are pure — no I/O, so they test offline.
+`clean_title`, `search_queries`, `music_title_fields`, `strip_game_words`,
+`game_title_fields` and `game_queries` are pure — no I/O, so they test offline.
 """
 
 import logging
@@ -190,6 +190,59 @@ def film_queries(raw: str) -> list[str]:
     if tail and tail not in ladder:
         ladder.append(tail)
     return ladder
+
+
+# Closing fields of a retail music title, after `clean_title` has taken the
+# brackets: "Artist - Album - Music & Performance - Vinyl". The format or
+# the department is what proves the listing has this shape.
+_MUSIC_FORMAT_FIELD = re.compile(
+    r"(?:(?:\d*\s*LPs?\s+)?vinyl(?:\s+(?:LPs?|records?))?|\d*\s*LPs?|(?:audio\s+)?CDs?|compact disc"
+    r"|(?:audio\s+)?cassette(?:\s+tape)?)",
+    re.IGNORECASE,
+)
+_MUSIC_DEPARTMENTS = {"music & performance", "music and performance"}
+# Dropped only while an artist and an album remain in front of them.
+_MUSIC_GENRES = {
+    "rock", "pop", "pop/rock", "rock/pop", "jazz", "blues", "country", "folk", "classical",
+    "electronic", "dance", "hip hop", "hip-hop", "rap", "rap/hip-hop", "r&b", "soul", "reggae",
+    "metal", "heavy metal", "punk", "alternative", "indie", "latin", "world", "soundtrack", "soundtracks",
+    "ep",
+}
+# A field that only describes the edition is not the album beside an artist.
+_EDITION_FIELD = re.compile(
+    r"(?:\d{4}\s+)?(?:remaster(?:ed)?|reissue|deluxe|expanded|limited|mono|stereo|\d+th anniversary)"
+    r"(?:\s+(?:edition|version|remaster(?:ed)?|reissue))?",
+    re.IGNORECASE,
+)
+
+
+def music_title_fields(raw: str) -> tuple[str | None, str]:
+    """Split a retail music title into `(artist, album)`.
+
+    `("Gracie Abrams", "The Secret Of Us")` for "Gracie Abrams - The Secret Of
+    Us - Music & Performance - Vinyl". The split needs a closing format or
+    department field:
+    only listings that carry one are known to put the artist first, and "Kind
+    of Blue - Miles Davis" does not. Without one, or with nothing but an
+    edition after the dash, the artist is `None` and the album is the cleaned
+    title. Empty and format-only input gives `(None, "")`.
+    """
+    base = clean_title(raw)
+    fields = [f.strip(_EDGE_PUNCT) for f in _TAIL_BREAK.split(base)]
+    fields = [f for f in fields if f]
+    listing = False
+    while fields:
+        last = fields[-1]
+        if _MUSIC_FORMAT_FIELD.fullmatch(last) or last.lower() in _MUSIC_DEPARTMENTS:
+            listing = True
+        elif not (len(fields) > 2 and last.lower() in _MUSIC_GENRES):
+            break
+        fields.pop()
+    if not listing:
+        return None, base
+    if len(fields) < 2 or all(_EDITION_FIELD.fullmatch(f) for f in fields[1:]):
+        return None, " - ".join(fields)
+    return fields[0], " - ".join(fields[1:])
 
 
 _NUMBER_WORDS = (

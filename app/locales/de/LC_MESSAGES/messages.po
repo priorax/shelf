@@ -1787,7 +1787,7 @@ msgstr "Netzwerkfehler bei der Suche – prüfe die Verbindung"
 
 #: app/routers/items.py:581 app/routers/items_board_games.py:302
 #: app/routers/items_common.py:715 app/routers/items_film_scan.py:181
-#: app/routers/items_music_scan.py:196
+#: app/routers/items_music_scan.py:200
 msgid "Not found — add manually below"
 msgstr "Nicht gefunden – unten von Hand eintragen"
 
@@ -2088,7 +2088,7 @@ msgstr "Die Datei ist kein UTF-8-Text. Exportiere sie als UTF-8 neu (in einer Ta
 msgid "Row %(row)s: %(reason)s"
 msgstr "Zeile %(row)s: %(reason)s"
 
-#: app/routers/items_music_scan.py:396 app/routers/items_music_scan.py:400
+#: app/routers/items_music_scan.py:402 app/routers/items_music_scan.py:406
 #: app/routers/music.py:515
 msgid "Could not fetch this release from MusicBrainz"
 msgstr "Diese Veröffentlichung konnte nicht von MusicBrainz abgerufen werden"

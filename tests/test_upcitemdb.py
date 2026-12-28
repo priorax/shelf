@@ -458,3 +458,22 @@ class TestSeasonMarker:
             1,
             False,
         )
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("Gracie Abrams - The Secret Of Us - Music & Performance - Vinyl", ("Gracie Abrams", "The Secret Of Us")),
+    ("The Eagles - Hotel California - Music & Performance - CD", ("The Eagles", "Hotel California")),
+    ("Clockcleaner - Nevermind - Rock - CD", ("Clockcleaner", "Nevermind")),
+    ("ALICE IN CHAINS - Sap - CD - Ep - **BRAND NEW/STILL SEALED**", ("ALICE IN CHAINS", "Sap")),
+    ("U2 - Pop - Vinyl", ("U2", "Pop")),
+    ("Yes - Yessongs - Live - 3LP Vinyl", ("Yes", "Yessongs - Live")),
+    # Nothing shows which side the artist is on.
+    ("Kind of Blue - Miles Davis", (None, "Kind of Blue - Miles Davis")),
+    ("Abbey Road - Remastered - CD", (None, "Abbey Road - Remastered")),
+    ("Born in the USA", (None, "Born in the USA")),
+    ("Rumours - Vinyl", (None, "Rumours")),
+    ("Vinyl", (None, "")),
+    ("", (None, "")),
+])
+def test_music_title_fields(raw, expected):
+    assert upcitemdb.music_title_fields(raw) == expected

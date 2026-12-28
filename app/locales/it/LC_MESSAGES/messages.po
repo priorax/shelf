@@ -1784,7 +1784,7 @@ msgstr "Errore di rete durante la ricerca: controlla la connessione"
 
 #: app/routers/items.py:581 app/routers/items_board_games.py:302
 #: app/routers/items_common.py:715 app/routers/items_film_scan.py:181
-#: app/routers/items_music_scan.py:196
+#: app/routers/items_music_scan.py:200
 msgid "Not found — add manually below"
 msgstr "Non trovato: aggiungilo a mano qui sotto"
 
@@ -2085,7 +2085,7 @@ msgstr "Il file non è testo UTF-8. Esportalo di nuovo in UTF-8 (in un foglio di
 msgid "Row %(row)s: %(reason)s"
 msgstr ""
 
-#: app/routers/items_music_scan.py:396 app/routers/items_music_scan.py:400
+#: app/routers/items_music_scan.py:402 app/routers/items_music_scan.py:406
 #: app/routers/music.py:515
 msgid "Could not fetch this release from MusicBrainz"
 msgstr ""

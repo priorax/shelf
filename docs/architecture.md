@@ -3247,7 +3247,8 @@ taking the first could claim another household's slot. The card's **Add**
 posts to `POST /api/music/scan-add`, or to `POST /api/shelf-fill/music-pick`
 from Shelf Fill; both call `items_music_scan.pick_release`. A release another
 household already holds is filed *unbound* — the item, no release row — and
-the card names nobody. A miss or a failure files the UPC Item DB title, with
+the card names nobody. A miss or a failure files the UPC Item DB title, split into
+artist and album by `upcitemdb.music_title_fields`, with
 its `enrich_status` and `enrich_provider` set to MusicBrainz; with no title
 either, the ordinary not-found card renders. None of this is gated on the Music feature: the
 `music_releases` row is data, and turning Music on later shows it.

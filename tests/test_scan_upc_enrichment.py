@@ -2688,7 +2688,7 @@ class TestAnAutoScannedCDIsFiledAsACDAndAsksNobody:
         assert row["source"] == "upc"
         assert row["description"] is None
         assert row["publish_year"] is None
-        assert row["title"] == upcitemdb.search_queries(title)[0]
+        assert (row["authors"], row["title"]) == upcitemdb.music_title_fields(title)
         assert cd_tmdb_calls == []
         # MusicBrainz (the autouse stub) had nothing, so the card says so (#251).
         assert "no MusicBrainz match for this barcode" in resp.text

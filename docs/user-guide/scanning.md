@@ -700,7 +700,10 @@ files the release, and turning Music on later shows its release detail.
 
 When MusicBrainz has no match, cannot be reached, or is busy, the item is
 still filed under its barcode title, and the card says which of these
-happened. If the barcode database has no title either, or cannot be reached,
+happened. Shelf takes the shop's wording off that title and splits it: "Gracie Abrams -
+The Secret Of Us - Music & Performance - Vinyl" becomes *The Secret Of Us* by Gracie
+Abrams. It splits only a title that ends in a format or shop department like this one,
+since other titles may name the album first. If the barcode database has no title either, or cannot be reached,
 nothing is filed. When MusicBrainz failed, you get the **Not found** card, and
 it names MusicBrainz and says what went wrong: it was rate-limiting us, Shelf
 could not reach it, or it returned an error. That miss may not be genuine, so

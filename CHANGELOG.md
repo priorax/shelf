@@ -20,6 +20,10 @@ All notable changes to Shelf are documented here. The format follows
   a record as a DVD and never asked MusicBrainz. Now a title that ends in "Vinyl", has it
   in brackets or beside "LP", or a product in the "Records & LPs" category, is a record.
   A film or a toy with "Vinyl" in its name is not.
+- **A music scan without a match no longer keeps the shop's wording.** "Gracie Abrams - The
+  Secret Of Us - Music & Performance - Vinyl" is now filed as *The Secret Of Us* by Gracie
+  Abrams. A title is split only when it ends in a format or shop department, because other
+  titles may name the album first. Items you already have keep their title.
 
 ## [0.162.1] - 2026-12-27
 

@@ -707,3 +707,25 @@ def test_upc_offline_with_auto_keeps_the_connectivity_card_and_never_asks_musicb
 
     assert "check connectivity" in resp.text
     assert mb["search_calls"] == []
+
+
+# Shop wording on a title-only filing
+def test_a_miss_files_the_album_and_the_artist_without_the_shop_wording(editor_client, db, mb, upc):
+    upc["title"] = "Gracie Abrams - The Secret Of Us - Music & Performance - Vinyl"
+
+    resp = _scan(editor_client, "auto")
+
+    row = _row(db)
+    assert (row["title"], row["authors"], row["media_type"]) == ("The Secret Of Us", "Gracie Abrams", "vinyl")
+    assert mb["search_calls"] == [CODE]
+    assert "Gracie Abrams" in resp.text
+    assert "Music &amp; Performance" not in resp.text
+
+
+def test_a_failed_lookup_without_a_retail_title_keeps_the_summarys_artist(editor_client, db, mb, upc):
+    mb["search"] = provider_result.found("musicbrainz", [_summary()])
+    mb["lookup"] = provider_result.transport_failed("musicbrainz", status=503)
+
+    _scan(editor_client, "cd")
+
+    assert (_row(db)["title"], _row(db)["authors"]) == ("Sap", "Alice in Chains")

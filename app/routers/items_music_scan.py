@@ -21,7 +21,8 @@ One release is looked up in full and filed with `music.insert_release_item`,
 the sequence Explore → Music uses. Several releases render a choice card and
 nothing is filed: the release id is a pressing identity, unique across every
 household, so taking `[0]` could hold another household's slot (G74). A miss
-or failure files the UPC Item DB title, and the card says why.
+or failure files the UPC Item DB title without its shop wording, split into
+artist and album where the listing has that shape, and the card says why.
 
 Not gated on the Music feature: scanning CDs is older than it, and a
 household that never enabled Music would otherwise keep getting title-only
@@ -122,22 +123,25 @@ async def route_after_lookup(request: Request, templates, upc_norm: str, hint: s
     so today's not-found card renders. Auto with no UPC Item DB record asks
     once and keeps only music releases, with the same rule when none survive.
     """
-    queries = upcitemdb.search_queries((product_result.payload or {}).get("title") or "")
+    raw_title = (product_result.payload or {}).get("title") or ""
+    queries = upcitemdb.search_queries(raw_title)
     explicit = hint if hint in MUSIC_MEDIA_TYPES else None
     if detection.media_type in MUSIC_MEDIA_TYPES:
         detect = {"detect_reason": detection.reason, "detect_overrode": detection.media_type != hint}
+        artist, album = upcitemdb.music_title_fields(raw_title)
+        retail_title = album or (queries[0] if queries else None)
         mb = getattr(request.state, "scan_musicbrainz", None)
         if mb is None:
             mb = await _search(upc_norm)
         if mb.found:
             return await _resolve(request, templates, upc_norm=upc_norm, releases=mb.payload,
                                   explicit_type=explicit, fallback_type=detection.media_type,
-                                  title=queries[0] if queries else None,
+                                  title=retail_title, artist=artist,
                                   location_id=location_id, mode=mode, **detect)
         if not queries:
             return _provider_miss_card(request, templates, upc_norm=upc_norm,
                                        media_type=detection.media_type, mb=mb, mode=mode)
-        return await file_scan(request, templates, release=None, title=queries[0],
+        return await file_scan(request, templates, release=None, title=retail_title, artist=artist,
                                media_type=detection.media_type, upc_norm=upc_norm,
                                location_id=location_id, mode=mode,
                                enrich_status=scan_outcome.enrich_status(mb), **detect)
@@ -217,8 +221,8 @@ def offline_lookup_card(request: Request, templates, *, upc_norm: str, media_typ
 
 async def _resolve(request: Request, templates, *, upc_norm: str, releases: list[dict],
                    explicit_type: str | None, fallback_type: str, title: str | None,
-                   location_id: int | None, mode: str, detect_reason: str = "",
-                   detect_overrode: bool = False):
+                   location_id: int | None, mode: str, artist: str | None = None,
+                   detect_reason: str = "", detect_overrode: bool = False):
     """One release: look it up in full and file it. Several: the choice card.
 
     Never `[0]` of several (G74): a pressing is an identity, not a guess.
@@ -239,6 +243,7 @@ async def _resolve(request: Request, templates, *, upc_norm: str, releases: list
                                media_type=explicit_type or release_media_type(full.payload) or type_of(summary),
                                upc_norm=upc_norm, location_id=location_id, mode=mode, **detect)
     return await file_scan(request, templates, release=None, title=title or summary.get("title"),
+                           artist=artist if title else summary.get("artist_credit"),
                            media_type=type_of(summary), upc_norm=upc_norm, location_id=location_id,
                            mode=mode, enrich_status=scan_outcome.enrich_status(full), **detect)
 
@@ -270,13 +275,14 @@ def _answer(db, item_id: int, *, owned: bool, location_id: int | None):
 
 async def file_scan(request: Request, templates, *, release: dict | None, title: str | None,
                     media_type: str, upc_norm: str, location_id: int | None, mode: str,
-                    enrich_status: str | None = None, detect_reason: str = "",
+                    artist: str | None = None, enrich_status: str | None = None, detect_reason: str = "",
                     detect_overrode: bool = False):
     """File one music scan and render its card — every music card's one path.
 
     With a release, `music.insert_release_item` (source `musicbrainz`, the
     `music_releases` row in the same transaction, G118). Without one, the
-    title alone (source `upc`), with `enrich_status` saying why.
+    title and, where the listing names one, the `artist` (source `upc`), with
+    `enrich_status` saying why.
     """
     upc_key = upc_svc.normalize_upc(upc_norm) if upc_norm else None
     release_id = (release or {}).get("musicbrainz_release_id")
@@ -294,7 +300,7 @@ async def file_scan(request: Request, templates, *, release: dict | None, title:
                     db, release, media_type=media_type, upc=upc_key,
                     location_id=location_id, owned=owned, bind=bind)
             elif existing is None:
-                item_id = insert_item(db, title=title, media_type=media_type, location_id=location_id,
+                item_id = insert_item(db, title=title, authors=artist, media_type=media_type, location_id=location_id,
                                       upc=upc_key, source="upc", owned=1 if owned else 0,
                                       wishlisted=not owned)
             if existing is not None:
@@ -339,7 +345,7 @@ async def file_scan(request: Request, templates, *, release: dict | None, title:
         request, "fragments/scan_result.html",
         {
             "status": status, "isbn": upc_norm,
-            **({"title": shown_title, "authors": (release or {}).get("artist_credit"),
+            **({"title": shown_title, "authors": release.get("artist_credit") if release else artist,
                 "cover_path": cover_path}
                if status != "restored" else restore_report.restored_card(item_id)),
             "item_id": item_id,
