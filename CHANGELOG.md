@@ -6,6 +6,14 @@ All notable changes to Shelf are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Sort by author surname.** The collection's sort list now has **Author (surname)**
+  next to the old author sort, which is now called **Author (first name)**. The surname
+  is the last word of the name, so "Ursula K. Le Guin" sorts under G. A book with more
+  than one author sorts by the first one listed. Music, films and games still sort by the
+  whole name, so a band is not split.
+
 ## [0.162.0] - 2026-12-27
 
 Adding a stack of magazines meant going back to the scan page after every one. Now you stay
