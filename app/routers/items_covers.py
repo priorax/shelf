@@ -22,7 +22,7 @@ from app.auth import require_role
 from app.config import BOOK_MEDIA_TYPES, HTTP_TIMEOUT, MUSIC_MEDIA_TYPES
 from app.database import get_db, get_setting
 from app.routers import items_common
-from app.services import audnexus, cover_fill, covers, cover_queue, discogs, manual_cover, music_cover_picker, scan_outcome
+from app.services import audnexus, cover_fill, covers, cover_queue, discogs_fallback, manual_cover, music_cover_picker, scan_outcome
 
 logger = logging.getLogger(__name__)
 
@@ -203,8 +203,7 @@ def _stale_artwork():
 async def _music_picker(request, item_id, *, failed_url=None):
     with get_db() as db:
         item, rid, state = _music_target(db, request, item_id)
-        release = db.execute(
-            "SELECT musicbrainz_release_group_id FROM music_releases WHERE item_id = ?", (item_id,)).fetchone()
+        release = db.execute("SELECT * FROM music_releases WHERE item_id = ?", (item_id,)).fetchone()
         token = get_setting(db, "discogs_token")
     gid = music_cover_picker.release_id(release["musicbrainz_release_group_id"]) if release else None
     candidates, from_discogs = [], False
@@ -214,9 +213,6 @@ async def _music_picker(request, item_id, *, failed_url=None):
         note = i18n.gettext("No valid MusicBrainz release is saved for this item.")
     else:
         result = await music_cover_picker.choices(rid, state, gid)
-        with get_db() as db:
-            if _music_target(db, request, item_id)[2] != state:
-                return _stale_artwork()
         if result.found or result.outcome == "no_match":
             candidates = result.payload or []
             note = i18n.gettext("No artwork found for this release.")
@@ -224,20 +220,19 @@ async def _music_picker(request, item_id, *, failed_url=None):
             note = i18n.gettext("The Cover Art Archive is unavailable. Try again later.")
     if state is not None and token and not any(c["front"] for c in candidates):
         result = await music_cover_picker.discogs_choices(item, state, token)
-        with get_db() as db:
-            if _music_target(db, request, item_id)[2] != state:
-                return _stale_artwork()
         if result.found or result.outcome == "no_match":
-            from_discogs = bool(result.payload)
-            candidates = (result.payload or []) + candidates
+            from_discogs, candidates = bool(result.payload), (result.payload or []) + candidates
             note = i18n.gettext("No covers found for this title.") if not rid else note
         elif not candidates:
             note = i18n.gettext("Discogs is unavailable, or refused the saved token. Try again later.")
+    with get_db() as db:
+        if _music_target(db, request, item_id)[2] != state:
+            return _stale_artwork()
     response = request.app.state.templates.TemplateResponse(
         request, "fragments/cover_search.html",
         {"item_id": item_id, "cover_path": item["cover_path"], "media_type": item["media_type"],
-         "music_picker": True, "search_note": note, "candidates": candidates, "failed_url": failed_url,
-         "from_discogs": from_discogs},
+         "music_picker": True, "from_discogs": from_discogs, "search_note": note, "candidates": candidates,
+         "failed_url": failed_url},
         headers={"Cache-Control": "no-store"},
     )
     if failed_url:
@@ -263,28 +258,10 @@ async def cover_thumbnail(request: Request, item_id: RowId, url: str = "", previ
     return Response(content, media_type=mime, headers={"Cache-Control": "private, no-store"})
 
 
-async def _discogs_details(release_id: int | None) -> dict:
-    """The artist, label and year of the release a picked cover came from.
-
-    Used only where the item has none: a record filed from a shop listing
-    often lacks them, and the person has just said which release it is.
-    """
-    if release_id is None:
-        return {}
-    with get_db() as db:
-        token = get_setting(db, "discogs_token")
-    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
-        result = await discogs.lookup_release(release_id, client, token=token)
-    if not result.found:
-        return {}
-    year = (result.payload["release_date"] or "")[:4]
-    return {"authors": result.payload["artist_credit"], "publisher": result.payload["label"],
-            "publish_year": int(year) if year.isdecimal() and int(year) else None}
-
-
 async def _select_artwork(request, item_id, url, choice):
     with get_db() as db:
         _, rid, state = _music_target(db, request, item_id)
+        token = get_setting(db, "discogs_token")
     if state is None:
         return features._refusal(request, "music")
     if not music_cover_picker.valid_choice(state, url, choice):
@@ -292,7 +269,7 @@ async def _select_artwork(request, item_id, url, choice):
     content = await music_cover_picker.download(url, music_cover_picker.image_release(url) or rid)
     if content is None:
         return await _music_picker(request, item_id, failed_url=url)
-    details = await _discogs_details(music_cover_picker.discogs_release(url))
+    details = await discogs_fallback.details(music_cover_picker.discogs_release(url), token)
     try:
         with get_db() as db:
             db.execute("BEGIN IMMEDIATE")

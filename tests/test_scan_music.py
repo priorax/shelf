@@ -792,6 +792,15 @@ def test_pressings_that_differ_file_only_what_they_share(editor_client, db, mb, 
     assert row["cover_path"]
 
 
+def test_pressings_that_name_other_companies_share_the_label(editor_client, db, mb, upc, pressings):
+    upc["title"] = "The Maybe Man [LP] - VINYL"
+    pressings["rows"] = [_pressing(1), _pressing(2, label=["Mercury", "Universal"])]
+
+    _scan(editor_client, "auto")
+
+    assert _row(db)["publisher"] == "Mercury"
+
+
 @pytest.mark.parametrize("change", [
     {"rows": []},
     {"rows": [_pressing(1), _pressing(2, title="Someone - Else")]},

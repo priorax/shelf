@@ -19,6 +19,7 @@ import re
 
 import httpx
 
+from app.config import HTTP_TIMEOUT
 from app.services import discogs, provider_result, upc as upc_svc
 
 IMAGE_HOST = "i.discogs.com"
@@ -90,17 +91,31 @@ def agreed(rows: list[dict]) -> dict | None:
         return None
     artist, title = _split(str(rows[0]["title"]))
 
-    def common(key):
-        values = {row.get(key) for row in rows}
-        return values.pop() if len(values) == 1 else None
-
-    label = common("label")
-    year = str(common("release_date") or "")
+    # A search row joins every company on the sleeve; the label comes first.
+    labels = {str(row.get("label") or "").split(", ")[0] for row in rows}
+    years = {str(row.get("release_date") or "") for row in rows}
+    year = years.pop() if len(years) == 1 else ""
     return {
         "title": title,
         "artist_credit": artist,
-        # A search row joins every company on the sleeve; the label comes first.
-        "label": label.split(", ")[0] if label else None,
+        "label": (labels.pop() or None) if len(labels) == 1 else None,
         "publish_year": int(year) if re.fullmatch(r"\d{4}", year) else None,
         "cover_url": next((row["cover_url"] for row in rows if is_image(row.get("cover_url"))), None),
     }
+
+
+async def details(release_id: int | None, token: str) -> dict:
+    """The artist, label and year of the release a picked cover came from.
+
+    For fields the item lacks: a record filed from a shop listing often has
+    none, and the person has just said which release it is.
+    """
+    if release_id is None:
+        return {}
+    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
+        result = await discogs.lookup_release(release_id, client, token=token)
+    if not result.found:
+        return {}
+    year = (result.payload["release_date"] or "")[:4]
+    return {"authors": result.payload["artist_credit"], "publisher": result.payload["label"],
+            "publish_year": int(year) if year.isdecimal() and int(year) else None}

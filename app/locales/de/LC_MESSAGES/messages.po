@@ -891,9 +891,9 @@ msgstr "Diese Seite war für jemand anderen geöffnet. Lade sie neu und versuche
 #: app/routers/cover_review_actions.py:53
 #: app/routers/cover_review_actions.py:234 app/routers/digitization.py:63
 #: app/routers/items.py:889 app/routers/items.py:1247 app/routers/items.py:1389
-#: app/routers/items_board_games.py:449 app/routers/items_covers.py:338
-#: app/routers/items_covers.py:386 app/routers/items_covers.py:420
-#: app/routers/items_covers.py:452 app/routers/items_covers.py:501
+#: app/routers/items_board_games.py:449 app/routers/items_covers.py:315
+#: app/routers/items_covers.py:363 app/routers/items_covers.py:397
+#: app/routers/items_covers.py:429 app/routers/items_covers.py:478
 #: app/routers/items_rating.py:60 app/routers/items_rating.py:73
 #: app/routers/items_reads.py:93 app/routers/items_reads.py:140
 #: app/routers/items_reads.py:167 app/routers/items_reads.py:182
@@ -1444,22 +1444,22 @@ msgstr "Exemplar #%(n)s ist zurück"
 
 #: app/routers/cover_review_actions.py:105
 #: app/routers/cover_review_actions.py:166
-#: app/routers/cover_review_actions.py:209 app/routers/items_covers.py:314
-#: app/routers/items_covers.py:402 app/routers/items_covers.py:434
-#: app/routers/items_covers.py:476
+#: app/routers/cover_review_actions.py:209 app/routers/items_covers.py:291
+#: app/routers/items_covers.py:379 app/routers/items_covers.py:411
+#: app/routers/items_covers.py:453
 msgid "Cover updated"
 msgstr "Cover geändert"
 
-#: app/routers/cover_review_actions.py:119 app/routers/items_covers.py:244
-#: app/routers/items_covers.py:312 app/routers/items_covers.py:365
+#: app/routers/cover_review_actions.py:119 app/routers/items_covers.py:239
+#: app/routers/items_covers.py:289 app/routers/items_covers.py:342
 msgid "Failed to download cover"
 msgstr "Das Cover konnte nicht heruntergeladen werden"
 
-#: app/routers/cover_review_actions.py:158 app/routers/items_covers.py:470
+#: app/routers/cover_review_actions.py:158 app/routers/items_covers.py:447
 msgid "Cover upload failed — needs a JPEG, PNG, GIF or WebP under 10 MB"
 msgstr "Hochladen fehlgeschlagen – das Cover muss ein JPEG, PNG, GIF oder WebP unter 10 MB sein"
 
-#: app/routers/cover_review_actions.py:201 app/routers/items_covers.py:426
+#: app/routers/cover_review_actions.py:201 app/routers/items_covers.py:403
 msgid "Could not use that cover URL — use a public HTTPS JPEG, PNG, GIF or WebP under 10 MB"
 msgstr "Diese Cover-Adresse geht nicht – nimm ein öffentliches JPEG, PNG, GIF oder WebP unter 10 MB über HTTPS"
 
@@ -2046,32 +2046,32 @@ msgstr "Nutze auf der Eintragsseite „Cover suchen“, um die Bilder der gespei
 msgid "This artwork choice has expired or the item has changed. Open Find cover again."
 msgstr "Diese Bildauswahl ist abgelaufen oder der Eintrag hat sich geändert. Öffne „Cover suchen“ erneut."
 
-#: app/routers/items_covers.py:214
+#: app/routers/items_covers.py:213
 msgid "No valid MusicBrainz release is saved for this item."
 msgstr "Für diesen Eintrag ist keine gültige MusicBrainz-Veröffentlichung gespeichert."
 
-#: app/routers/items_covers.py:222
+#: app/routers/items_covers.py:218
 msgid "No artwork found for this release."
 msgstr "Für diese Veröffentlichung wurde kein Bild gefunden."
 
-#: app/routers/items_covers.py:224
+#: app/routers/items_covers.py:220
 msgid "The Cover Art Archive is unavailable. Try again later."
 msgstr "Das Cover Art Archive ist nicht verfügbar. Versuch es später noch mal."
 
-#: app/routers/items_covers.py:233
+#: app/routers/items_covers.py:225
 #: app/templates/fragments/cover_search.html:102
 msgid "No covers found for this title."
 msgstr "Keine Cover zu diesem Titel gefunden."
 
-#: app/routers/items_covers.py:235
+#: app/routers/items_covers.py:227
 msgid "Discogs is unavailable, or refused the saved token. Try again later."
 msgstr "Discogs ist nicht erreichbar oder hat das gespeicherte Token abgelehnt. Bitte später erneut versuchen."
 
-#: app/routers/items_covers.py:509
+#: app/routers/items_covers.py:486
 msgid "Cover removed"
 msgstr "Cover entfernt"
 
-#: app/routers/items_covers.py:609
+#: app/routers/items_covers.py:586
 msgid "Cover retry failed — check server logs"
 msgstr "Erneuter Coverabruf fehlgeschlagen – prüfe die Server-Protokolle"
 
