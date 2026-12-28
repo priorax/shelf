@@ -21,7 +21,7 @@ from typing import Any
 import httpx
 
 from app import config
-from app.services import outbound, provider_result
+from app.services import outbound, provider_result, upc
 
 logger = logging.getLogger(__name__)
 
@@ -196,10 +196,15 @@ async def search_releases(
     limit: int = 15,
     max_bytes: int | None = None,
 ) -> provider_result.ProviderResult:
-    """Search exact MusicBrainz releases, not Release Groups."""
+    """Search exact MusicBrainz releases, not Release Groups.
+
+    Every given field must match. A barcode matches with or without the
+    leading zero that tells an EAN-13 from its UPC-A, in the one request.
+    """
     clauses: list[str] = []
     if barcode:
-        clauses.append(f'barcode:"{_phrase(barcode)}"')
+        spellings = [f'barcode:"{_phrase(code)}"' for code in upc.barcode_spellings(barcode) or [barcode]]
+        clauses.append(spellings[0] if len(spellings) == 1 else f"({' OR '.join(spellings)})")
     if catalog_number:
         clauses.append(f'catno:"{_phrase(catalog_number)}"')
     if query and query.strip():

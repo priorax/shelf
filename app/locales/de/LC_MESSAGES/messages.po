@@ -2089,7 +2089,7 @@ msgid "Row %(row)s: %(reason)s"
 msgstr "Zeile %(row)s: %(reason)s"
 
 #: app/routers/items_music_scan.py:402 app/routers/items_music_scan.py:406
-#: app/routers/music.py:515
+#: app/routers/music.py:533
 msgid "Could not fetch this release from MusicBrainz"
 msgstr "Diese Veröffentlichung konnte nicht von MusicBrainz abgerufen werden"
 
@@ -2413,11 +2413,11 @@ msgstr "Ungültige Reihenfolge der Exemplare"
 msgid "Invalid sort order"
 msgstr "Ungültige Sortierung"
 
-#: app/routers/music.py:70 app/routers/music.py:511
+#: app/routers/music.py:70 app/routers/music.py:529
 msgid "MusicBrainz is rate-limiting requests. Try again shortly."
 msgstr "MusicBrainz begrenzt gerade die Anfragen. Versuche es gleich noch einmal."
 
-#: app/routers/music.py:71 app/routers/music.py:521
+#: app/routers/music.py:71 app/routers/music.py:539
 msgid "MusicBrainz could not be reached."
 msgstr "MusicBrainz war nicht erreichbar."
 
@@ -2425,7 +2425,7 @@ msgstr "MusicBrainz war nicht erreichbar."
 msgid "MusicBrainz rejected the request."
 msgstr "MusicBrainz hat die Anfrage abgelehnt."
 
-#: app/routers/music.py:73 app/routers/music.py:513
+#: app/routers/music.py:73 app/routers/music.py:531
 msgid "No matching releases were found."
 msgstr "Keine passenden Veröffentlichungen gefunden."
 
@@ -2473,12 +2473,12 @@ msgstr "Wähle ein Musikformat, bevor du diese Veröffentlichung hinzufügst"
 msgid "Selected location no longer exists"
 msgstr "Der gewählte Ort existiert nicht mehr"
 
-#: app/routers/music.py:443 app/routers/music.py:708
+#: app/routers/music.py:443 app/routers/music.py:726
 msgid "Editor role required"
 msgstr "Bearbeitungsrecht erforderlich"
 
-#: app/routers/music.py:446 app/routers/music.py:700 app/routers/music.py:780
-#: app/routers/music.py:809 app/routers/music.py:836
+#: app/routers/music.py:446 app/routers/music.py:718 app/routers/music.py:798
+#: app/routers/music.py:827 app/routers/music.py:854
 msgid "Music release not found"
 msgstr "Musik-Veröffentlichung nicht gefunden"
 
@@ -2490,47 +2490,47 @@ msgstr "Dieser Eintrag ist bereits mit einer MusicBrainz-Veröffentlichung verkn
 msgid "The release format does not match this item."
 msgstr "Das Format der Veröffentlichung passt nicht zu diesem Eintrag."
 
-#: app/routers/music.py:495
+#: app/routers/music.py:517
 msgid "Choose a release or enter a search term."
 msgstr "Wähle eine Veröffentlichung aus oder gib einen Suchbegriff ein."
 
-#: app/routers/music.py:524
+#: app/routers/music.py:542
 msgid "This release has no complete track listing on MusicBrainz, so it cannot be matched."
 msgstr "Für diese Veröffentlichung fehlt auf MusicBrainz eine vollständige Titelliste. Sie kann daher nicht zugeordnet werden."
 
-#: app/routers/music.py:527 app/routers/music.py:544
+#: app/routers/music.py:545 app/routers/music.py:562
 msgid "MusicBrainz returned invalid release details."
 msgstr "MusicBrainz hat ungültige Angaben zur Veröffentlichung geliefert."
 
-#: app/routers/music.py:551
+#: app/routers/music.py:569
 msgid "This review is no longer valid. Review the release again."
 msgstr "Diese Vorschau ist nicht mehr gültig. Prüfe die Veröffentlichung erneut."
 
-#: app/routers/music.py:595 app/routers/music.py:657 app/routers/music.py:811
+#: app/routers/music.py:613 app/routers/music.py:675 app/routers/music.py:829
 msgid "The release could not be saved. No changes were made."
 msgstr "Die Veröffentlichung konnte nicht gespeichert werden. Es wurde nichts geändert."
 
-#: app/routers/music.py:631
+#: app/routers/music.py:649
 msgid "This item has no MusicBrainz release to refresh."
 msgstr "Dieser Eintrag hat keine MusicBrainz-Veröffentlichung, die aktualisiert werden kann."
 
-#: app/routers/music.py:636
+#: app/routers/music.py:654
 msgid "MusicBrainz has no release with this id."
 msgstr "MusicBrainz hat keine Veröffentlichung mit dieser ID."
 
-#: app/routers/music.py:723
+#: app/routers/music.py:741
 msgid "Discogs is not configured. Add a token in Settings → Integrations."
 msgstr "Discogs ist nicht eingerichtet. Trage ein Token unter Einstellungen → Integrationen ein."
 
-#: app/routers/music.py:782
+#: app/routers/music.py:800
 msgid "Discogs is not configured"
 msgstr "Discogs ist nicht eingerichtet"
 
-#: app/routers/music.py:787 app/routers/music.py:789
+#: app/routers/music.py:805 app/routers/music.py:807
 msgid "Invalid Discogs release id"
 msgstr "Ungültige Discogs-Veröffentlichungs-ID"
 
-#: app/routers/music.py:798
+#: app/routers/music.py:816
 msgid "Discogs did not return a concrete release"
 msgstr "Discogs hat keine konkrete Veröffentlichung zurückgegeben"
 

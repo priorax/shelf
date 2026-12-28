@@ -2079,7 +2079,7 @@ msgid "Row %(row)s: %(reason)s"
 msgstr ""
 
 #: app/routers/items_music_scan.py:402 app/routers/items_music_scan.py:406
-#: app/routers/music.py:515
+#: app/routers/music.py:533
 msgid "Could not fetch this release from MusicBrainz"
 msgstr "无法从 MusicBrainz 获取这个发行版"
 
@@ -2401,11 +2401,11 @@ msgstr "无效的册排序"
 msgid "Invalid sort order"
 msgstr "无效的排序"
 
-#: app/routers/music.py:70 app/routers/music.py:511
+#: app/routers/music.py:70 app/routers/music.py:529
 msgid "MusicBrainz is rate-limiting requests. Try again shortly."
 msgstr "MusicBrainz 正在限制请求频率。请稍后重试。"
 
-#: app/routers/music.py:71 app/routers/music.py:521
+#: app/routers/music.py:71 app/routers/music.py:539
 msgid "MusicBrainz could not be reached."
 msgstr "无法连接到 MusicBrainz。"
 
@@ -2413,7 +2413,7 @@ msgstr "无法连接到 MusicBrainz。"
 msgid "MusicBrainz rejected the request."
 msgstr "MusicBrainz 拒绝了请求。"
 
-#: app/routers/music.py:73 app/routers/music.py:513
+#: app/routers/music.py:73 app/routers/music.py:531
 msgid "No matching releases were found."
 msgstr "未找到匹配的发行版。"
 
@@ -2461,12 +2461,12 @@ msgstr "添加此发行版前请先选择音乐格式"
 msgid "Selected location no longer exists"
 msgstr "所选位置已不存在"
 
-#: app/routers/music.py:443 app/routers/music.py:708
+#: app/routers/music.py:443 app/routers/music.py:726
 msgid "Editor role required"
 msgstr "需要编辑者权限"
 
-#: app/routers/music.py:446 app/routers/music.py:700 app/routers/music.py:780
-#: app/routers/music.py:809 app/routers/music.py:836
+#: app/routers/music.py:446 app/routers/music.py:718 app/routers/music.py:798
+#: app/routers/music.py:827 app/routers/music.py:854
 msgid "Music release not found"
 msgstr "未找到音乐发行版"
 
@@ -2478,47 +2478,47 @@ msgstr "此条目已关联 MusicBrainz 发行版。"
 msgid "The release format does not match this item."
 msgstr "发行版的格式与此条目不符。"
 
-#: app/routers/music.py:495
+#: app/routers/music.py:517
 msgid "Choose a release or enter a search term."
 msgstr "请选择发行版或输入搜索词。"
 
-#: app/routers/music.py:524
+#: app/routers/music.py:542
 msgid "This release has no complete track listing on MusicBrainz, so it cannot be matched."
 msgstr "MusicBrainz 上没有此发行版的完整曲目列表，因此无法匹配。"
 
-#: app/routers/music.py:527 app/routers/music.py:544
+#: app/routers/music.py:545 app/routers/music.py:562
 msgid "MusicBrainz returned invalid release details."
 msgstr "MusicBrainz 返回的发行版信息无效。"
 
-#: app/routers/music.py:551
+#: app/routers/music.py:569
 msgid "This review is no longer valid. Review the release again."
 msgstr "此预览已失效。请重新核对发行版。"
 
-#: app/routers/music.py:595 app/routers/music.py:657 app/routers/music.py:811
+#: app/routers/music.py:613 app/routers/music.py:675 app/routers/music.py:829
 msgid "The release could not be saved. No changes were made."
 msgstr "无法保存发行版。未作任何更改。"
 
-#: app/routers/music.py:631
+#: app/routers/music.py:649
 msgid "This item has no MusicBrainz release to refresh."
 msgstr ""
 
-#: app/routers/music.py:636
+#: app/routers/music.py:654
 msgid "MusicBrainz has no release with this id."
 msgstr ""
 
-#: app/routers/music.py:723
+#: app/routers/music.py:741
 msgid "Discogs is not configured. Add a token in Settings → Integrations."
 msgstr "尚未配置 Discogs。请在「设置 → 集成」中添加令牌。"
 
-#: app/routers/music.py:782
+#: app/routers/music.py:800
 msgid "Discogs is not configured"
 msgstr "尚未配置 Discogs"
 
-#: app/routers/music.py:787 app/routers/music.py:789
+#: app/routers/music.py:805 app/routers/music.py:807
 msgid "Invalid Discogs release id"
 msgstr "无效的 Discogs 发行版 ID"
 
-#: app/routers/music.py:798
+#: app/routers/music.py:816
 msgid "Discogs did not return a concrete release"
 msgstr "Discogs 未返回具体的发行版"
 

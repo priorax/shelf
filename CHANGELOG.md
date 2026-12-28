@@ -24,6 +24,13 @@ All notable changes to Shelf are documented here. The format follows
   Secret Of Us - Music & Performance - Vinyl" is now filed as *The Secret Of Us* by Gracie
   Abrams. A title is split only when it ends in a format or shop department, because other
   titles may name the album first. Items you already have keep their title.
+- **A barcode finds its release with or without the leading 0.** Many scanners put a `0` in
+  front of the 12 digits on the sleeve, and MusicBrainz may hold either form. Shelf now
+  asks for both, in one request.
+- **Match MusicBrainz release looks up the barcode first.** The form opens with the item's
+  title and barcode, and every field had to match, so a shop's wording in the title hid the
+  right release. The other fields are now used only when no release has the barcode, and
+  a shop title is split into artist and album for that search.
 
 ## [0.162.1] - 2026-12-27
 

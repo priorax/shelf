@@ -18,7 +18,7 @@ from app.features import require_feature
 from app.config import HTTP_TIMEOUT, MEDIA_TYPES, MUSIC_MEDIA_TYPES
 from app.database import get_db, get_setting
 from app.routers import items_common
-from app.services import cover_fill, covers, discogs, discogs_selection, music_catalog, music_match, musicbrainz
+from app.services import cover_fill, covers, discogs, discogs_selection, music_catalog, music_match, musicbrainz, upcitemdb
 from app.services import upc as upc_svc
 from app.services import item_add, item_write
 from app.services.item_write import insert_item, update_item_fields
@@ -475,6 +475,28 @@ def _changes(item, candidate):
     return {k: v for k, v in proposed.items() if v and v != item[k]}
 
 
+async def _search_pressings(query, client):
+    """The match form's search: the barcode alone first, then the other fields.
+
+    The form opens with the item's own title and barcode filled in. Asking for
+    both at once let a shop's wording in the title, or an album MusicBrainz
+    spells its own way ("E•MO•TION"), hide the pressing the barcode names. Only
+    a real miss moves on: a busy MusicBrainz is reported, not asked again.
+    """
+    options = dict(limit=music_match.SEARCH_LIMIT, max_bytes=music_match.MAX_RESPONSE)
+    if query["barcode"]:
+        result = await musicbrainz.search_releases("", client, barcode=query["barcode"], **options)
+        missed = result.outcome == "no_match" or (result.found and not result.payload)
+        if not missed or not (query["q"] or query["artist"] or query["catalog_number"]):
+            return result
+    artist, title = upcitemdb.music_title_fields(query["q"])
+    if artist is None:
+        title = query["q"]  # as typed: nothing shows it is a shop listing
+    return await musicbrainz.search_releases(
+        title, client, artist=query["artist"] or artist,
+        catalog_number=query["catalog_number"], **options)
+
+
 @router.post("/api/music/items/{item_id}/match")
 async def match_music_release(
     request: Request, item_id: RowId, release_id: str = Form(""),
@@ -502,11 +524,7 @@ async def match_music_release(
                     release_id, client, max_bytes=music_match.MAX_RESPONSE, require_track_listing=True,
                 )
             else:
-                result = await musicbrainz.search_releases(
-                    query["q"], client, artist=query["artist"], barcode=query["barcode"],
-                    catalog_number=query["catalog_number"], limit=music_match.SEARCH_LIMIT,
-                    max_bytes=music_match.MAX_RESPONSE,
-                )
+                result = await _search_pressings(query, client)
         if result.outcome == "rate_limited":
             context["match_error"] = i18n.gettext("MusicBrainz is rate-limiting requests. Try again shortly.")
         elif result.outcome == "no_match" or (result.found and not result.payload):

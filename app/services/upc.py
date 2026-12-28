@@ -24,6 +24,21 @@ def normalize_upc(raw: str) -> str:
     return code
 
 
+def barcode_spellings(raw: str) -> list[str]:
+    """The barcode as given, then its other UPC-A/EAN-13 spelling if it has one.
+
+    For an outside catalogue that stores whichever form its editor typed: the
+    12 digits printed on the sleeve, or 13 with the leading zero many scanners
+    add and `normalize_upc` stores. Empty input gives [].
+    """
+    code = normalize_barcode(raw)
+    if len(code) == 12:
+        return [code, "0" + code]
+    if len(code) == 13 and code.startswith("0"):
+        return [code, code[1:]]
+    return [code] if code else []
+
+
 def detect_barcode_type(code: str) -> str:
     """Detect barcode type: 'isbn', 'upc', or 'unknown'."""
     code = normalize_barcode(code)

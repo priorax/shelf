@@ -121,3 +121,18 @@ async def test_release_artwork_downloads_the_cover_derivative_not_the_original(d
     monkeypatch.setattr(music.covers, "_download_to_item", _download)
     await music._apply_release_artwork(item_id, "x")
     assert asked == ["https://coverartarchive.org/release/x/1-1200.jpg"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("barcode, query", [
+    ("0602547524010", '(barcode:"0602547524010" OR barcode:"602547524010")'),
+    ("602547524010", '(barcode:"602547524010" OR barcode:"0602547524010")'),
+    ("5050505050531", 'barcode:"5050505050531"'),
+])
+async def test_a_barcode_search_asks_for_both_spellings_in_one_request(barcode, query):
+    with respx.mock() as stub:
+        stub.get("https://musicbrainz.org/ws/2/release/").respond(200, json={"releases": []})
+        async with httpx.AsyncClient() as client:
+            result = await musicbrainz.search_releases("", client, barcode=barcode)
+        assert result.found
+        assert [call.request.url.params["query"] for call in stub.calls] == [query]

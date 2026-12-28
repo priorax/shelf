@@ -15,7 +15,7 @@ import respx
 
 from app import auth, features
 from app.database import get_db
-from app.services import lists, music_catalog, music_match
+from app.services import lists, music_catalog, music_match, musicbrainz
 from tests.conftest import _insert_item, _insert_location
 
 
@@ -87,8 +87,7 @@ def test_search_preview_then_selective_save(editor_client, db, item, provider):
     })
     assert RID in response.text and 'name="review"' not in response.text
     query = provider.calls[0].request.url.params["query"]
-    assert all(key in query for key in ('release:"Copper"', 'artist:"Ferrymen"',
-                                        'barcode:"5050505050531"', 'catno:"TMS 303"'))
+    assert query == 'barcode:"5050505050531"'  # an exact identifier: the other fields cannot block it
     token = _preview(editor_client, item)
     assert music_catalog.get_release(db, item) is None
     assert dict(db.execute("SELECT * FROM items WHERE id=?", (item,)).fetchone()) == before
@@ -677,3 +676,57 @@ def test_a_refused_save_names_nothing_of_another_librarys_holder(editor_client, 
     response = _save(editor_client, item, token)
     assert (response.status_code, _refusal(response)[1]) == (409, HELD)
     assert "Holder title" not in response.text and "Hidden library" not in response.text
+
+
+def _queries(client, item, answers, **data):
+    """The MusicBrainz queries one form search sends, given each answer in turn."""
+    with respx.mock() as stub:
+        route = stub.get(ROOT).mock(side_effect=[httpx.Response(code, json={"releases": found})
+                                                 for code, found in answers])
+        page = client.post(_url(item), data=data)
+    return [call.request.url.params["query"] for call in route.calls], page.text
+
+
+SHOP_TITLE = "The Quiet Ferrymen - Copper Lantern - Music & Performance - Vinyl"
+
+
+def test_a_shop_title_does_not_block_a_barcode_match(editor_client, item, pressing):
+    queries, page = _queries(editor_client, item, [(200, [pressing])], q=SHOP_TITLE, barcode="0602547524010")
+    assert queries == ['(barcode:"0602547524010" OR barcode:"602547524010")']
+    assert RID in page
+
+
+def test_a_barcode_miss_falls_back_to_the_cleaned_title(editor_client, item, pressing):
+    queries, page = _queries(editor_client, item, [(200, []), (200, [pressing])],
+                             q=SHOP_TITLE, barcode="5050505050531")
+    assert queries == ['barcode:"5050505050531"',
+                       'release:"Copper Lantern" AND artist:"The Quiet Ferrymen"']
+    assert RID in page
+
+
+def test_a_barcode_miss_uses_a_typed_title_and_artist_as_they_are(editor_client, item):
+    queries, page = _queries(editor_client, item, [(200, []), (200, [])],
+                             q="Copper - Lantern", artist="Ferrymen", barcode="5050505050531")
+    assert queries[1] == 'release:"Copper - Lantern" AND artist:"Ferrymen"'
+    assert "No matching releases were found." in page
+
+
+def test_a_barcode_alone_is_asked_once(editor_client, item):
+    queries, page = _queries(editor_client, item, [(200, [])], barcode="5050505050531")
+    assert len(queries) == 1 and "No matching releases were found." in page
+
+
+def test_a_failed_barcode_search_is_reported_and_not_followed_by_a_title_search(
+        editor_client, item, monkeypatch):
+    from app.services import provider_result
+
+    asked = []
+
+    async def busy(query, client, **options):
+        asked.append(options.get("barcode"))
+        return provider_result.rate_limited("musicbrainz")
+
+    monkeypatch.setattr(musicbrainz, "search_releases", busy)
+    page = editor_client.post(_url(item), data={"q": SHOP_TITLE, "barcode": "5050505050531"}).text
+    assert asked == ["5050505050531"]
+    assert "MusicBrainz is rate-limiting requests" in page
