@@ -20,6 +20,7 @@ SOURCE_LABELS = {
     "komga": "Komga",
     "audiobookshelf": "Audiobookshelf",
     "musicbrainz": "MusicBrainz",
+    "discogs": "Discogs",
     "hardcover": "Hardcover",
     "igdb": "IGDB",
     "tmdb": "TMDb",

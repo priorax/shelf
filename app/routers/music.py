@@ -18,13 +18,16 @@ from app.features import require_feature
 from app.config import HTTP_TIMEOUT, MEDIA_TYPES, MUSIC_MEDIA_TYPES
 from app.database import get_db, get_setting
 from app.routers import items_common
-from app.services import cover_fill, covers, discogs, discogs_selection, music_catalog, music_match, musicbrainz, upcitemdb
+from app.services import cover_fill, covers, discogs, discogs_fallback, discogs_selection, music_catalog, music_match, musicbrainz, upcitemdb
 from app.services import upc as upc_svc
 from app.services import item_add, item_write
 from app.services.item_write import insert_item, update_item_fields
 from app.services.write_targets import ItemValueError, UnknownLocationError, validated_location_id
 
 logger = logging.getLogger(__name__)
+
+# What `fill_from_discogs` may fill; never the title.
+_DISCOGS_FIELDS = ("authors", "publisher", "publish_year")
 
 router = APIRouter()
 
@@ -94,7 +97,8 @@ async def _apply_release_artwork(item_id: int, release_id: str, group_id: str | 
     """Fill a missing cover from Cover Art Archive without overwriting one.
 
     This pressing's front image, else the album's (its Release Group's), else
-    whatever image the pressing has. An archive that fails is not asked again.
+    the one Discogs has for the barcode, else whatever image the pressing has.
+    An archive that fails is not asked again.
 
     The release is already filed, so a covers folder that cannot be read or
     written costs the artwork and nothing else.
@@ -113,10 +117,40 @@ async def _apply_release_artwork(item_id: int, release_id: str, group_id: str | 
                 album = await musicbrainz.group_cover_art(group_id, client)
                 front = album.payload[0] if album.found and album.payload else None
             chosen = front or (candidates[0] if candidates else None)
-            if not chosen:
+            url = (chosen.get("cover_url") or chosen["url"]) if chosen else None
+            if not front:
+                url = await _discogs_cover(item_id, client) or url
+            if not url:
                 return
-            await covers._download_to_item(
-                item_id, chosen.get("cover_url") or chosen["url"], client, into=staged)
+            await covers._download_to_item(item_id, url, client, into=staged)
+        cover_fill.attach(seen, staged.content, same=("media_type",), touch=True)
+    except OSError:
+        logger.warning("Could not store the artwork of item %s", item_id, exc_info=True)
+
+
+async def _discogs_cover(item_id: int, client: httpx.AsyncClient) -> str | None:
+    """The image Discogs has for the item's barcode, if a token is saved."""
+    with get_db() as db:
+        token = get_setting(db, "discogs_token")
+        item = db.execute("SELECT upc, media_type FROM items_live WHERE id = ?", (item_id,)).fetchone()
+    if not token or not item or not item["upc"]:
+        return None
+    result = await discogs_fallback.by_barcode(item["upc"], item["media_type"], client, token=token)
+    found = discogs_fallback.agreed(result.payload) if result.found else None
+    return found["cover_url"] if found else None
+
+
+async def _apply_discogs_artwork(item_id: int, url: str | None) -> None:
+    """Fill a missing cover from the Discogs image a scan already found."""
+    if not url:
+        return
+    try:
+        seen = cover_fill.read(item_id)
+        if not seen or seen["cover_path"]:
+            return
+        staged = covers.Staged()
+        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
+            await covers._download_to_item(item_id, url, client, into=staged)
         cover_fill.attach(seen, staged.content, same=("media_type",), touch=True)
     except OSError:
         logger.warning("Could not store the artwork of item %s", item_id, exc_info=True)
@@ -693,6 +727,53 @@ async def refresh_music_release(
 
     await _apply_release_artwork(item_id, found_id, refreshed.get("musicbrainz_release_group_id"))
     return RedirectResponse(f"/music/item/{item_id}", status_code=303)
+
+
+@router.post("/api/music/items/{item_id}/discogs/fill")
+async def fill_from_discogs(
+    item_id: RowId,
+    _=Depends(require_role("editor")),
+    __=Depends(require_feature("music")),
+):
+    """Fill an item's empty artist, label and year, and a missing cover, by barcode.
+
+    Only what every matching pressing agrees on (`discogs_fallback.agreed`),
+    and only fields still empty under the write lock: what a person entered
+    stays.
+    """
+    query = f"SELECT upc, media_type, {', '.join(_DISCOGS_FIELDS)} FROM items_live WHERE id = ?"
+    with get_db() as db:
+        item = db.execute(query, (item_id,)).fetchone()
+        token = get_setting(db, "discogs_token")
+    if not item or item["media_type"] not in MUSIC_MEDIA_TYPES:
+        return _panel_refused(404, i18n.gettext("Music release not found"))
+    if not token:
+        return _panel_refused(409, i18n.gettext("Add a Discogs token in Settings first"))
+    if not item["upc"]:
+        return _panel_refused(409, i18n.gettext("This item has no barcode to look up. Use Find cover to choose a release by title."))
+
+    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
+        result = await discogs_fallback.by_barcode(item["upc"], item["media_type"], client, token=token)
+    if not result.found and result.outcome != "no_match":
+        return _panel_refused(502, _discogs_error(result))
+    found = discogs_fallback.agreed(result.payload) if result.found else None
+    if not found:
+        return _panel_refused(404, i18n.gettext("Discogs has no single album for this barcode. Use Find cover to choose one."))
+
+    new = {"authors": found["artist_credit"], "publisher": found["label"], "publish_year": found["publish_year"]}
+    with get_db() as db:
+        db.execute("BEGIN IMMEDIATE")  # G18: choose the empty fields under the lock
+        now = db.execute(query, (item_id,)).fetchone()
+        if not now or (now["upc"], now["media_type"]) != (item["upc"], item["media_type"]):
+            return _panel_refused(409, i18n.gettext("The item changed during the lookup. Nothing was saved."))
+        fields = {key: new[key] for key in _DISCOGS_FIELDS if new[key] and not now[key]}
+        if fields:
+            update_item_fields(db, item_id, fields)
+    await _apply_discogs_artwork(item_id, found["cover_url"])
+    response = HTMLResponse("", headers={
+        "HX-Trigger": items_common._toast_header(i18n.gettext("Updated from Discogs"))})
+    response.headers["HX-Redirect"] = f"/item/{item_id}"
+    return response
 
 
 def _panel_refused(status_code, sentence):

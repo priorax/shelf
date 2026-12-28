@@ -12,7 +12,12 @@
 {% set show_url_form = show_url_form if show_url_form is defined else true %}
 <div class="mt-3" id="cover-picker-{{ item_id }}">
     {% if music_picker %}
+    {% if from_discogs %}
+    <p class="mb-2 text-sm font-medium">Discogs</p>
+    <p class="mb-2 text-xs text-shelf-muted">{{ _('Data provided by <a href="https://www.discogs.com" target="_blank" rel="noopener" class="text-shelf-accent2 hover:text-shelf-accent underline">Discogs</a>. Picking a cover also fills in an artist, label or year this item is missing.') }}</p>
+    {% else %}
     <p class="mb-2 text-sm font-medium">Cover Art Archive</p>
+    {% endif %}
     {% else %}
     <input type="text" id="cover-query-{{ item_id }}" name="query" value="{{ query or '' }}"
            placeholder="{{ _('Search covers…') }}"

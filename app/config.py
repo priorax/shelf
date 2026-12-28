@@ -381,6 +381,7 @@ HOST_RATE_LIMITS: dict[str, float] = {
     # not latency critical, so pace them conservatively too.
     "coverartarchive.org": 1.0,
     "api.discogs.com": 1.0,  # 60/min for authenticated requests
+    "i.discogs.com": 0.5,  # Discogs image CDN; politeness only
     "api.crossref.org": 1.0,  # conservative Shelf pacing, not a provider quota
     # EXPLORER (the keyless trial tier this client uses) allows 6 lookups per
     # minute and 100 per day; faster than the burst rate is declined with 429

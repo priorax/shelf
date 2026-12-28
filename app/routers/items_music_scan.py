@@ -21,8 +21,10 @@ One release is looked up in full and filed with `music.insert_release_item`,
 the sequence Explore → Music uses. Several releases render a choice card and
 nothing is filed: the release id is a pressing identity, unique across every
 household, so taking `[0]` could hold another household's slot (G74). A miss
-or failure files the UPC Item DB title without its shop wording, split into
-artist and album where the listing has that shape, and the card says why.
+or failure asks Discogs by barcode when a token is saved (`_from_discogs`).
+Without an answer there, it files the UPC Item DB title without its shop
+wording, split into artist and album where the listing has that shape, and the
+card says why.
 
 Not gated on the Music feature: scanning CDs is older than it, and a
 household that never enabled Music would otherwise keep getting title-only
@@ -43,9 +45,9 @@ from app.row_ids import StoredInt
 from app import i18n
 from app.auth import require_role
 from app.config import HTTP_TIMEOUT, MEDIA_TYPES, MUSIC_MEDIA_TYPES
-from app.database import get_db
+from app.database import get_db, get_setting
 from app.routers import items_common, music
-from app.services import fill_sessions, item_add, item_write, musicbrainz, provider_result, restore_report, scan_outcome, upcitemdb
+from app.services import discogs_fallback, fill_sessions, item_add, item_write, musicbrainz, provider_result, restore_report, scan_outcome, upcitemdb
 from app.services import tags as tags_svc
 from app.services import upc as upc_svc
 from app.services.item_write import ItemValueError, insert_item
@@ -55,6 +57,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
 
 PROVIDER = "MusicBrainz"
+DISCOGS = "Discogs"
 SEARCH_LIMIT = 10
 
 
@@ -72,6 +75,20 @@ async def _search(upc_norm: str) -> provider_result.ProviderResult:
     if result.found and not result.payload:
         return provider_result.no_match("musicbrainz", status=result.status)
     return result
+
+
+async def _from_discogs(upc_norm: str, media_type: str) -> dict | None:
+    """What Discogs says about a barcode MusicBrainz could not answer, or `None`.
+
+    `None` too without a token, or when the barcode names more than one album.
+    """
+    with get_db() as db:
+        token = get_setting(db, "discogs_token")
+    if not token:
+        return None
+    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
+        result = await discogs_fallback.by_barcode(upc_norm, media_type, client, token=token)
+    return discogs_fallback.agreed(result.payload) if result.found else None
 
 
 def release_media_type(release: dict) -> str | None:
@@ -138,6 +155,12 @@ async def route_after_lookup(request: Request, templates, upc_norm: str, hint: s
                                   explicit_type=explicit, fallback_type=detection.media_type,
                                   title=retail_title, artist=artist,
                                   location_id=location_id, mode=mode, **detect)
+        found = await _from_discogs(upc_norm, detection.media_type)
+        if found:
+            return await file_scan(request, templates, release=None, title=found["title"],
+                                   artist=found["artist_credit"] or artist, discogs=found,
+                                   media_type=detection.media_type, upc_norm=upc_norm,
+                                   location_id=location_id, mode=mode, **detect)
         if not queries:
             return _provider_miss_card(request, templates, upc_norm=upc_norm,
                                        media_type=detection.media_type, mb=mb, mode=mode)
@@ -275,14 +298,16 @@ def _answer(db, item_id: int, *, owned: bool, location_id: int | None):
 
 async def file_scan(request: Request, templates, *, release: dict | None, title: str | None,
                     media_type: str, upc_norm: str, location_id: int | None, mode: str,
-                    artist: str | None = None, enrich_status: str | None = None, detect_reason: str = "",
+                    artist: str | None = None, discogs: dict | None = None,
+                    enrich_status: str | None = None, detect_reason: str = "",
                     detect_overrode: bool = False):
     """File one music scan and render its card — every music card's one path.
 
     With a release, `music.insert_release_item` (source `musicbrainz`, the
     `music_releases` row in the same transaction, G118). Without one, the
     title and, where the listing names one, the `artist` (source `upc`), with
-    `enrich_status` saying why.
+    `enrich_status` saying why. `discogs` is `_from_discogs`'s answer: its
+    label and year are filed too (source `discogs`), and its image is the cover.
     """
     upc_key = upc_svc.normalize_upc(upc_norm) if upc_norm else None
     release_id = (release or {}).get("musicbrainz_release_id")
@@ -301,7 +326,10 @@ async def file_scan(request: Request, templates, *, release: dict | None, title:
                     location_id=location_id, owned=owned, bind=bind)
             elif existing is None:
                 item_id = insert_item(db, title=title, authors=artist, media_type=media_type, location_id=location_id,
-                                      upc=upc_key, source="upc", owned=1 if owned else 0,
+                                      upc=upc_key, source="discogs" if discogs else "upc",
+                                      publisher=(discogs or {}).get("label"),
+                                      publish_year=(discogs or {}).get("publish_year"),
+                                      owned=1 if owned else 0,
                                       wishlisted=not owned)
             if existing is not None:
                 existing, promoted = _answer(db, existing["id"], owned=owned, location_id=location_id)
@@ -333,9 +361,12 @@ async def file_scan(request: Request, templates, *, release: dict | None, title:
 
     status = restore_report.restored_status(item_id, "wishlisted" if mode == "wishlist" else "added")
     cover_path = None
-    if release_id:
-        # Refuses to overwrite a cover, so a restored row keeps the user's.
-        await music._apply_bound_release_artwork(item_id, release)
+    if release_id or discogs:
+        # Both refuse to overwrite a cover, so a restored row keeps the user's.
+        if release_id:
+            await music._apply_bound_release_artwork(item_id, release)
+        else:
+            await music._apply_discogs_artwork(item_id, discogs["cover_url"])
         with get_db() as db:
             row = db.execute("SELECT cover_path FROM items_live WHERE id = ?", (item_id,)).fetchone()
         cover_path = row["cover_path"] if row else None
@@ -349,7 +380,7 @@ async def file_scan(request: Request, templates, *, release: dict | None, title:
                 "cover_path": cover_path}
                if status != "restored" else restore_report.restored_card(item_id)),
             "item_id": item_id,
-            "source": PROVIDER if release else "upc",
+            "source": PROVIDER if release else DISCOGS if discogs else "upc",
             "media_type_label": i18n.gettext(MEDIA_TYPES.get(media_type, media_type)),
             "media_type": media_type,
             "detect_reason": detect_reason, "detect_overrode": detect_overrode,

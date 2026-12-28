@@ -8,11 +8,15 @@ UPC Item DB record. Providers are patched on the modules that define them
 stored fields, so a pin cannot pass on the request alone (G74).
 """
 
+from unittest.mock import AsyncMock
+
+import httpx
 import pytest
+import respx
 
 from app import household
 from app.database import get_db
-from app.services import musicbrainz, provider_result, upcitemdb
+from app.services import musicbrainz, outbound, provider_result, upcitemdb
 from app.services import lists
 from app.services import upc as upc_svc
 from app.services.item_write import trash_item, update_item_fields
@@ -729,3 +733,98 @@ def test_a_failed_lookup_without_a_retail_title_keeps_the_summarys_artist(editor
     _scan(editor_client, "cd")
 
     assert (_row(db)["title"], _row(db)["authors"]) == ("Sap", "Alice in Chains")
+
+
+# Discogs, when MusicBrainz has no release or no cover
+IMAGE_URL = "https://i.discogs.com/signed/rs:fit/cover.jpeg"
+
+
+def _pressing(release_id=1, **over):
+    row = {"id": release_id, "type": "release", "title": "AJR (2) - The Maybe Man", "year": "2023",
+           "country": "US", "label": ["Mercury", "S-Curve"], "catno": "B1", "format": ["Vinyl", "LP", "Album"],
+           "cover_image": IMAGE_URL, "thumb": IMAGE_URL}
+    return {**row, **over}
+
+
+@pytest.fixture
+def pressings(db, monkeypatch):
+    """A saved token and Discogs' answers by barcode; the image is a real download."""
+    db.execute("INSERT INTO settings (key, value) VALUES ('discogs_token', 'token')")
+    db.commit()
+    state = {"rows": [_pressing()], "asked": [], "status": 200}
+
+    def _search(request):
+        state["asked"].append(request.url.params["barcode"])
+        return httpx.Response(state["status"], json={"results": state["rows"]})
+
+    monkeypatch.setattr(outbound, "acquire", AsyncMock())
+    monkeypatch.setattr(outbound, "_sleep", AsyncMock())
+    with respx.mock(assert_all_called=False) as stub:
+        stub.get("https://api.discogs.com/database/search").mock(side_effect=_search)
+        state["image"] = stub.get(IMAGE_URL).respond(200, content=b"\xff\xd8\xff" + b"o" * 1100)
+        yield state
+
+
+def test_a_miss_files_what_discogs_says_with_its_cover(editor_client, db, mb, upc, pressings):
+    upc["title"] = "The Maybe Man [LP] - VINYL"
+
+    resp = _scan(editor_client, "auto")
+
+    row = _row(db)
+    assert (row["title"], row["authors"], row["publisher"], row["publish_year"], row["source"]) == (
+        "The Maybe Man", "AJR", "Mercury", 2023, "discogs")
+    assert row["cover_path"] and pressings["asked"] == [CODE]
+    assert "via Discogs" in resp.text and "title only" not in resp.text
+    assert not _release_rows(db, row["id"])
+
+
+def test_pressings_that_differ_file_only_what_they_share(editor_client, db, mb, upc, pressings):
+    upc["title"] = "The Maybe Man [LP] - VINYL"
+    pressings["rows"] = [_pressing(1, cover_image="https://st.discogs.com/spacer.gif"),
+                         _pressing(2, year="2024", label=["Other"]),
+                         _pressing(3, title="AJR - Another", format=["CD", "Album"])]
+
+    _scan(editor_client, "auto")
+
+    row = _row(db)
+    assert (row["title"], row["authors"], row["publisher"], row["publish_year"]) == (
+        "The Maybe Man", "AJR", None, None)
+    assert row["cover_path"]
+
+
+@pytest.mark.parametrize("change", [
+    {"rows": []},
+    {"rows": [_pressing(1), _pressing(2, title="Someone - Else")]},
+    {"status": 401},
+])
+def test_no_clear_discogs_answer_keeps_the_shop_title(editor_client, db, mb, upc, pressings, change):
+    upc["title"] = "The Maybe Man [LP] - VINYL"
+    pressings.update(change)
+
+    resp = _scan(editor_client, "auto")
+
+    row = _row(db)
+    assert (row["authors"], row["source"], row["cover_path"]) == (None, "upc", None)
+    assert "no MusicBrainz match" in resp.text
+
+
+def test_a_release_without_a_cover_gets_the_one_discogs_has(editor_client, db, mb, upc, pressings):
+    mb["search"] = provider_result.found("musicbrainz", [_summary(fmt='12" Vinyl')])
+
+    _scan(editor_client, "vinyl")
+
+    row = _row(db)
+    assert (row["title"], row["source"]) == ("Sap", "musicbrainz")
+    assert row["cover_path"]
+
+
+def test_a_found_release_with_its_own_cover_never_asks_discogs(editor_client, db, mb, upc, pressings, monkeypatch):
+    async def _art(release_id, client):
+        return provider_result.found("coverartarchive", [{"cover_url": IMAGE_URL, "front": True}])
+
+    monkeypatch.setattr(musicbrainz, "cover_art", _art)
+    mb["search"] = provider_result.found("musicbrainz", [_summary(fmt='12" Vinyl')])
+
+    _scan(editor_client, "vinyl")
+
+    assert _row(db)["cover_path"] and pressings["asked"] == []

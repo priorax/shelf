@@ -1,4 +1,4 @@
-"""One short-lived Cover Art Archive choice for an existing music item."""
+"""One short-lived artwork choice for an existing music item: Cover Art Archive, else Discogs."""
 
 import asyncio
 import hashlib
@@ -11,7 +11,7 @@ from uuid import UUID
 import httpx
 
 from app import auth, config, i18n
-from app.services import covers, musicbrainz, outbound, provider_result
+from app.services import covers, discogs_fallback, musicbrainz, outbound, provider_result
 
 
 _UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
@@ -153,15 +153,56 @@ async def choices(rid: str, state: str, gid: str | None = None):
         owner = image_release(url) if image.get("album") else rid
         if url in candidates or not _image(url, owner) or not _image(thumb, owner):
             continue
-        candidates[url] = dict(url=url, thumbnail=thumb, label=_label(image),
-                               preview=f"{expires}.{_signature(state, thumb, expires, preview=True)}",
-                               choice=f"{expires}.{_signature(state, url, expires)}")
+        candidates[url] = dict(_signed(state, url, thumb, expires), label=_label(image),
+                               front=bool(image["front"]))
     return result.with_payload(list(candidates.values()))
 
 
-async def download(url: str, rid: str, *, preview=False) -> bytes | None:
+def _signed(state, url, thumb, expires):
+    return dict(url=url, thumbnail=thumb,
+                preview=f"{expires}.{_signature(state, thumb, expires, preview=True)}",
+                choice=f"{expires}.{_signature(state, url, expires)}")
+
+
+async def discogs_choices(item, state: str, token: str):
+    """The covers Discogs has for the item's barcode, else for its title.
+
+    The release id travels in the signed address's fragment, which is never
+    sent, so a pick can be traced to its release (`discogs_release`).
+    """
+    try:
+        async with asyncio.timeout(20), httpx.AsyncClient(timeout=config.HTTP_TIMEOUT) as client:
+            result = await discogs_fallback.by_barcode(item["upc"], item["media_type"], client, token=token)
+            if result.outcome == "no_match":
+                result = await discogs_fallback.by_title(
+                    item["title"], item["authors"], item["media_type"], client, token=token)
+    except TimeoutError:
+        return provider_result.transport_failed("discogs")
+    if not result.found:
+        return result
+    expires = str(int(time.time()) + 600)
+    candidates = []
+    for row in result.payload:
+        url, thumb = row["cover_url"], row["thumbnail"] or row["cover_url"]
+        if not discogs_fallback.is_image(url) or not discogs_fallback.is_image(thumb):
+            continue
+        label = " · ".join(str(row[key]) for key in ("title", "release_date", "country") if row[key])
+        candidates.append(dict(_signed(state, f"{url}#{row['discogs_release_id']}", thumb, expires),
+                               label=label[:120], front=True))
+    return result.with_payload(candidates)
+
+
+def discogs_release(url: str) -> int | None:
+    """The Discogs release a signed choice came from, or None for the archive's."""
+    base, _, rid = url.partition("#")
+    return int(rid) if discogs_fallback.is_image(base) and rid.isascii() and rid.isdecimal() else None
+
+
+async def download(url: str, rid: str | None, *, preview=False) -> bytes | None:
     """Keep the bounded response in memory until the writer rechecks the item."""
-    if not _image(url, rid):
+    if discogs_fallback.is_image(url):
+        rid = None
+    elif not rid or not _image(url, rid):
         return None
     # The same configured root serves the archive index and image paths.
     if url.startswith(config.COVERART_URL_DEFAULT + "/"):
@@ -173,6 +214,8 @@ async def download(url: str, rid: str, *, preview=False) -> bytes | None:
                     client, url, max_bytes=covers.MAX_COVER_SIZE, follow_redirects=False,
                 )
                 if response.is_redirect and response.next_request:
+                    if not rid:
+                        return None
                     url = str(response.next_request.url)
                     if not (_image(url, rid) or _archive_download(url, rid)):
                         return None

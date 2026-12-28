@@ -3177,9 +3177,16 @@ a retail UPC and neither produces a plain `items` row:
   an existing Music item. `routers/music.py` searches concrete releases and
   validates a chosen release before `services/discogs_selection.py` stores only
   its Release ID in `music_identifiers` as `discogs_release_id`. MusicBrainz
-  remains the canonical identity in `music_releases`; Discogs response metadata
-  is fetched fresh on demand rather than copied into Shelf, and Discogs artwork
-  or copy-level condition, acquisition and provenance data are not imported.
+  remains the canonical identity in `music_releases`; the response metadata
+  of a selected pressing is fetched fresh on demand rather than copied into Shelf,
+  and copy-level condition, acquisition and provenance data are not imported.
+  It is also the **fallback** for music (`services/discogs_fallback.py`), only
+  with a saved token: a scan MusicBrainz cannot answer is looked up by barcode
+  and files the title, artist, label and year that every matching pressing
+  agrees on (source `discogs`), binding no pressing. Its image is used when
+  neither the pressing nor its Release Group has a front cover, and Find cover
+  offers it by barcode, then by title. Images come from `i.discogs.com`; Discogs
+  counts them as restricted data, so Shelf keeps only the one cover in use.
   The server admin's personal access token (`discogs_token`) remains a sensitive
   setting, and `api.discogs.com` is paced at 1 req/s, the published rate for
   authenticated requests.

@@ -33,6 +33,7 @@ ALLOWED_COVER_DOMAINS = {
     "rnod.bnportugal.gov.pt",  # PORBASE cover scans for Portuguese (978-989, 978-972) ISBNs
     "neodb.social",  # NeoDB cover images for Chinese (978-7, Taiwan, Hong Kong) ISBNs
     "coverartarchive.org",  # Cover Art Archive entry point for music releases
+    "i.discogs.com",  # Discogs images, the fallback for music (discogs_fallback.py)
     "cf.geekdo-images.com",  # BoardGameGeek box art (bgg.py, GameUPC candidates)
 }
 

@@ -17,6 +17,12 @@ All notable changes to Shelf are documented here. The format follows
   Archive has no front image for the release you scanned or added, Shelf now uses the one
   it shows for the album as a whole. **Find cover** offers it too, marked **Album cover
   from another release**. For an item you already have, use **Refresh** or **Find cover**.
+- **Discogs fills in for records MusicBrainz does not know.** With a Discogs token saved, a
+  scan whose barcode is not in MusicBrainz takes its title, artist, label, year and cover
+  from Discogs, as far as every pressing with that barcode agrees. Discogs also supplies the
+  cover when the Cover Art Archive has no front image. For an item you already have,
+  **Update from Discogs** on its page fills in what is missing and keeps what you entered,
+  and **Find cover** offers Discogs covers to choose from.
 
 ### Fixed
 

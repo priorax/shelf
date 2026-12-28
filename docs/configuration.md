@@ -204,7 +204,7 @@ Export. A tab you cannot see is ignored.
 | **BoardGameGeek (Board Games)** | server | BGG XML API token, for board game lookups (barcode scan, title search), **Find cover** on a board game (each printing's box art) and **Update from BGG**; an optional GameUPC key alongside it (see `GAMEUPC_API_KEY` above) |
 | **IGDB (Video Games)** | server | Twitch client ID + secret, for game lookups, for **Find cover** on a video game, and for the lookup a Photo Intake row typed Video Game runs when you confirm it |
 | **LibraryThing** | server | API token for the English related-edition cover fallback: a book whose own ISBN has no cover gets one from a verified English edition, in **Retry Missing Covers** and as extra **Find cover** tiles. Non-commercial use unless LibraryThing grants permission |
-| **Discogs** | server | Personal access token for optional exact-pressing lookup on Music item pages. MusicBrainz remains the canonical release identity; Shelf stores only the selected Discogs Release ID and fetches provider details on demand |
+| **Discogs** | server | Personal access token for optional exact-pressing lookup on Music item pages, and for the fallback when MusicBrainz has no release or no cover for a record. MusicBrainz remains the canonical release identity; for a selected pressing Shelf stores only the Discogs Release ID and fetches provider details on demand |
 
 Each card has a short inline setup guide for obtaining its credential. Keys
 are **write-only** — once saved you see a masked placeholder and a "clear"

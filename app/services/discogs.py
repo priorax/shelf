@@ -1,8 +1,8 @@
-"""Discogs exact-release client used as optional music pressing enrichment.
+"""Discogs client: optional pressing enrichment, and the fallback source.
 
-MusicBrainz remains Shelf's canonical release identity. Discogs is consulted
-only after a music item exists, and a user deliberately selects a concrete
-Discogs Release (pressing).
+MusicBrainz remains Shelf's canonical release identity. A user deliberately
+selects a concrete Discogs Release (pressing) for an existing item, and
+`discogs_fallback` asks here when MusicBrainz has no release or no cover.
 """
 
 from __future__ import annotations
@@ -208,6 +208,8 @@ def _search_summary(row: dict) -> dict:
         "catalog_number": str(row.get("catno") or "").strip() or None,
         "barcodes": [str(v) for v in barcodes if v],
         "format_summary": _format_summary(row.get("format")),
+        "cover_url": row.get("cover_image") or None,
+        "thumbnail": row.get("thumb") or None,
         "discogs_url": _discogs_url(release_id, row.get("uri")),
     }
 

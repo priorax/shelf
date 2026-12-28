@@ -413,3 +413,111 @@ async def test_a_failing_archive_is_not_asked_for_the_album(db, grouped, archive
     group = archive.get(GROUP).respond(200, json=ALBUM_ART)
     await music._apply_release_artwork(grouped, RID, GID)
     assert not group.called
+
+
+# Discogs, for an item the archive has no front cover for
+DISCOGS_IMAGE = "https://i.discogs.com/signed/rs:fit/cover.jpeg"
+
+
+@pytest.fixture
+def shop_item(db):
+    iid = _insert_item(db, title="The Maybe Man", media_type="vinyl", isbn=None, upc="0602455812476")
+    db.execute("INSERT INTO settings (key, value) VALUES ('discogs_token', 'token')")
+    db.commit()
+    return iid
+
+
+@pytest.fixture
+def pressings(archive):
+    archive.get("https://api.discogs.com/database/search").respond(200, json={"results": [{
+        "id": 77, "type": "release", "title": "AJR - The Maybe Man", "year": "2023", "country": "US",
+        "format": ["Vinyl", "LP"], "cover_image": DISCOGS_IMAGE, "thumb": DISCOGS_IMAGE}]})
+    archive.get("https://api.discogs.com/releases/77").respond(200, json={
+        "id": 77, "title": "The Maybe Man", "artists": [{"name": "AJR (2)"}], "year": 2023,
+        "labels": [{"name": "Mercury"}]})
+    archive.get(DISCOGS_IMAGE).respond(200, content=NEW)
+    return archive
+
+
+def _item(db, item):
+    return dict(db.execute("SELECT * FROM items WHERE id=?", (item,)).fetchone())
+
+
+def test_an_item_without_a_release_can_pick_a_discogs_cover(editor_client, db, shop_item, pressings):
+    page = _search(editor_client, shop_item)
+    [choice] = _choices(page)
+    assert "Data provided by" in page.text
+    thumb = unescape(re.search(r'src="([^"]*cover-thumbnail[^"]*)"', page.text)[1])
+    assert editor_client.get(thumb).content == NEW
+
+    assert _select(editor_client, shop_item, choice).headers["HX-Redirect"] == f"/item/{shop_item}"
+
+    row = _item(db, shop_item)
+    assert (row["title"], row["authors"], row["publisher"], row["publish_year"]) == (
+        "The Maybe Man", "AJR", "Mercury", 2023)
+    assert _files()[f"{shop_item}.jpg"] == NEW
+
+
+def test_a_discogs_pick_keeps_what_the_item_already_says(editor_client, db, shop_item, pressings):
+    db.execute("UPDATE items SET authors='Mine', publish_year=1999 WHERE id=?", (shop_item,))
+    db.commit()
+
+    _select(editor_client, shop_item, _choices(_search(editor_client, shop_item))[0])
+
+    row = _item(db, shop_item)
+    assert (row["authors"], row["publisher"], row["publish_year"]) == ("Mine", "Mercury", 1999)
+
+
+def test_a_discogs_address_the_picker_did_not_sign_is_refused(editor_client, shop_item, pressings):
+    choice = _choices(_search(editor_client, shop_item))[0]
+    forged = {**choice, "url": DISCOGS_IMAGE + "#78"}
+    assert _select(editor_client, shop_item, forged).status_code == 409
+    assert _files() == {}
+
+
+def test_a_release_with_a_front_cover_does_not_ask_discogs(editor_client, db, item, archive):
+    db.execute("INSERT INTO settings (key, value) VALUES ('discogs_token', 'token')")
+    db.commit()
+    assert len(_choices(_search(editor_client, item))) == 3
+
+
+def _fill(client, item):
+    return client.post(f"/api/music/items/{item}/discogs/fill", headers={"HX-Request": "true"})
+
+
+def test_update_from_discogs_fills_the_year_and_keeps_a_cover_and_an_artist(editor_client, db, shop_item, pressings):
+    db.execute("UPDATE items SET authors='Mine' WHERE id=?", (shop_item,))
+    covers.set_item_cover(db, shop_item, covers.store_cover(f"{shop_item}.jpg", IMAGE), touch=False)
+    db.commit()
+    assert "Update from Discogs" in editor_client.get(f"/item/{shop_item}").text
+
+    assert _fill(editor_client, shop_item).status_code == 200
+
+    row = _item(db, shop_item)
+    assert (row["title"], row["authors"], row["publish_year"]) == ("The Maybe Man", "Mine", 2023)
+    assert _files() == {f"{shop_item}.jpg": IMAGE}
+
+
+def test_update_from_discogs_adds_a_missing_cover(editor_client, shop_item, pressings):
+    assert _fill(editor_client, shop_item).status_code == 200
+    assert _files() == {f"{shop_item}.jpg": NEW}
+
+
+@pytest.mark.parametrize("change, status", [
+    ("DELETE FROM settings WHERE key='discogs_token'", 409),
+    ("UPDATE items SET upc=NULL", 409),
+    ("UPDATE items SET media_type='cd'", 404),
+])
+def test_update_from_discogs_says_why_it_cannot(editor_client, db, shop_item, pressings, change, status):
+    db.execute(change)
+    db.commit()
+    before = _item(db, shop_item)
+
+    response = _fill(editor_client, shop_item)
+
+    assert response.status_code == status and "HX-Trigger" in response.headers
+    assert _item(db, shop_item) == before
+
+
+def test_viewers_cannot_update_from_discogs(viewer_client, shop_item, pressings):
+    assert _fill(viewer_client, shop_item).status_code == 403
