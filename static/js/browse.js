@@ -528,7 +528,7 @@ function browsePage() {
                         // Author/Artist/Director/Developer, as the sort option
                         // already switches with the Type filter.
                         var creator = document.getElementById('sort-option-author');
-                        if (creator && creator.text) prefix = creator.text;
+                        if (creator && creator.dataset.creator) prefix = creator.dataset.creator;
                     }
                     label = prefix && !gone ? prefix + ': ' + shown : shown;
                 }

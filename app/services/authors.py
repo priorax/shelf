@@ -90,6 +90,17 @@ def join_names(names: Iterable[object]) -> str | None:
     return ", ".join(result) or None
 
 
+def surname(authors: str | None) -> str | None:
+    """The last space-separated word of the first listed author, for sorting.
+
+    A deliberately plain rule: "Ursula K. Le Guin" gives "Guin". Only the first
+    entry of a comma-joined string counts, as in :func:`matches`, so a book by
+    two people files under the one named first. None when there is no name.
+    """
+    words = (authors or "").split(",")[0].split()
+    return words[-1] if words else None
+
+
 def _given_compatible(wanted: str, found: str) -> bool:
     """Whether two given-name tokens can be the same person.
 

@@ -5,7 +5,7 @@
 {# The author sort option follows the Type filter. Swap the <option>, never its
    <select>: browse.js binds the sort select's change listener once at load,
    and replacing the element would silently drop it. #}
-<option id="sort-option-author" value="author" hx-swap-oob="true" {{ 'selected' if active_sort == 'author' else '' }}>{{ _(browse_creator_label(active_type)) }}</option>
+<option id="sort-option-author" value="author" hx-swap-oob="true" data-creator="{{ _(browse_creator_label(active_type)) }}" {{ 'selected' if active_sort == 'author' else '' }}>{{ _(browse_author_sort_label(active_type)) }}</option>
 
 <span id="collection-count" hx-swap-oob="true" class="text-shelf-muted text-lg font-normal">({{ filtered_total }})</span>
 {% with oob = true %}{% include "fragments/copies_here.html" %}{% endwith %}

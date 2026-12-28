@@ -49,7 +49,7 @@ def _page(values_qs="", page=1, per_page=60):
 
 
 @pytest.mark.parametrize("sort", ["newest", "oldest", "title_asc", "title_desc",
-                                  "author", "year_desc", "year_asc"])
+                                  "author", "author_surname", "year_desc", "year_asc"])
 def test_page_matches_api_search_order(viewer_client, library, sort):
     from app.services.browse_query import SORT_OPTIONS
     assert sort in SORT_OPTIONS
@@ -63,7 +63,39 @@ def test_page_matches_api_search_order(viewer_client, library, sort):
 def test_every_sort_key_is_covered():
     from app.services.browse_query import SORT_OPTIONS
     assert set(SORT_OPTIONS) == {"newest", "oldest", "title_asc", "title_desc",
-                                 "author", "year_desc", "year_asc", "rating"}
+                                 "author", "author_surname", "year_desc", "year_asc", "rating"}
+
+
+def test_author_surname_sorts_by_the_last_word_of_the_first_author(db):
+    for n, (title, authors) in enumerate([
+        ("Good Omens", "Terry Pratchett, Neil Gaiman"),
+        ("Dune", "Frank Herbert"),
+        ("Emma", "Jane austen"),
+        ("The Dispossessed", "Ursula K. Le Guin"),
+        ("Iliad", "Homer"),
+        ("Mort", "Terry Pratchett"),
+        ("Persuasion", "Jane Austen "),
+        ("Anon", None),
+    ]):
+        _insert_item(db, title, isbn=f"97800000003{n:02d}", authors=authors)
+    db.commit()
+
+    assert [r["title"] for r in _page("sort=author_surname").rows] == [
+        "Anon", "Emma", "Persuasion", "The Dispossessed", "Dune", "Iliad", "Mort", "Good Omens"]
+
+
+def test_author_surname_keeps_a_band_name_whole(db):
+    for n, (title, authors, media_type) in enumerate([
+        ("Emotion", "Carly Rae Jepsen", "vinyl"),
+        ("Rumours", "Fleetwood Mac", "cd"),
+        ("Dune", "Frank Herbert", "book"),
+        ("Emma", "Jane Austen", "audiobook"),
+    ]):
+        _insert_item(db, title, isbn=f"97800000004{n:02d}", authors=authors, media_type=media_type)
+    db.commit()
+
+    assert [r["title"] for r in _page("sort=author_surname").rows] == [
+        "Emma", "Emotion", "Rumours", "Dune"]
 
 
 @pytest.mark.parametrize("sort", ["newest", "oldest"])

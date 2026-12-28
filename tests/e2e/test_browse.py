@@ -796,7 +796,8 @@ def test_browse_language_filter_stays_in_viewport_at_mobile_width(live_server, a
 
 def test_creator_label_follows_the_type_filter(live_server, authed_page):
     """#119: with Type = Vinyl the list's creator column and the author sort
-    option read "Artist"; back on All Types both read "Author" again. The sort
+    option read "Artist"; back on All Types both read "Author" again (the option
+    says which name it sorts by). The sort
     option is swapped out of band as a bare <option>, never its <select> —
     browse.js binds the select's change listener once at load, so this also
     checks the listener survives the swaps."""
@@ -824,7 +825,7 @@ def test_creator_label_follows_the_type_filter(live_server, authed_page):
     with page.expect_response(lambda r: "/api/search" in r.url):
         page.locator("select#type-filter").select_option("")
     expect(header).to_have_text("Author")
-    expect(option).to_have_text("Author")
+    expect(option).to_have_text("Author (first name)")
     expect(option).to_have_count(1)
     # The swapped option came back selected, so the control still names the
     # sort the rows are in rather than falling back to the first option.

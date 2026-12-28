@@ -60,6 +60,7 @@ from app.routers.auth_routes import _log_name
 from app.config import (
     COVERS_DIR,
     CREATOR_LABELS,
+    browse_author_sort_label,
     browse_creator_label,
     cover_shape,
     creator_label,
@@ -1501,6 +1502,7 @@ templates.env.globals["source_label"] = source_label
 templates.env.globals["cover_shape"] = cover_shape
 # Browse's creator column and author sort option follow the Type filter.
 templates.env.globals["browse_creator_label"] = browse_creator_label
+templates.env.globals["browse_author_sort_label"] = browse_author_sort_label
 # Browse's hx-include lists are derived, not written — see app/browse_filters.py.
 templates.env.globals["filter_includes"] = browse_filters.filter_includes
 templates.env.globals["browse_filter_config"] = browse_filters.client_config

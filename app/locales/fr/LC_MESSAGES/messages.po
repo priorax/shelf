@@ -34,7 +34,7 @@ msgid "Author"
 msgstr "Auteur"
 
 #: app/browse_columns.py:64 app/browse_filters.py:379
-#: app/templates/browse.html:550 app/templates/valuation_report.html:83
+#: app/templates/browse.html:551 app/templates/valuation_report.html:83
 msgid "Type"
 msgstr "Type"
 
@@ -117,7 +117,7 @@ msgstr "Tags"
 msgid "Choose distinct known media types, without combining single and multiple type filters."
 msgstr ""
 
-#: app/browse_filters.py:378 app/templates/browse.html:546
+#: app/browse_filters.py:378 app/templates/browse.html:547
 #: app/templates/fragments/periodical_scan_result.html:30
 #: app/templates/logs.html:31 app/templates/series.html:25
 #: app/templates/trip.html:82
@@ -342,172 +342,176 @@ msgstr "Réalisation"
 msgid "Artist"
 msgstr "Artiste"
 
-#: app/config.py:204
+#: app/config.py:207
+msgid "Author (first name)"
+msgstr "Auteur (prénom)"
+
+#: app/config.py:213
 msgctxt "tag"
 msgid "Rock"
 msgstr ""
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Pop"
 msgstr ""
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Jazz"
 msgstr ""
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Classical"
 msgstr ""
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Hip-hop"
 msgstr ""
 
-#: app/config.py:204
+#: app/config.py:213
 msgctxt "tag"
 msgid "Country"
 msgstr ""
 
-#: app/config.py:205
+#: app/config.py:214
 msgctxt "tag"
 msgid "Electronic"
 msgstr ""
 
-#: app/config.py:205
+#: app/config.py:214
 msgctxt "tag"
 msgid "Folk"
 msgstr ""
 
-#: app/config.py:205
+#: app/config.py:214
 msgctxt "tag"
 msgid "Soundtrack"
 msgstr ""
 
-#: app/config.py:205 app/config.py:208 app/config.py:210 app/config.py:211
+#: app/config.py:214 app/config.py:217 app/config.py:219 app/config.py:220
 msgctxt "tag"
 msgid "Kids"
 msgstr ""
 
-#: app/config.py:208
+#: app/config.py:217
 msgctxt "tag"
 msgid "Fiction"
 msgstr ""
 
-#: app/config.py:208
+#: app/config.py:217
 msgctxt "tag"
 msgid "Non-fiction"
 msgstr ""
 
-#: app/config.py:208
+#: app/config.py:217
 msgctxt "tag"
 msgid "Cookbook"
 msgstr ""
 
-#: app/config.py:208
+#: app/config.py:217
 msgctxt "tag"
 msgid "Reference"
 msgstr ""
 
-#: app/config.py:209
+#: app/config.py:218
 msgctxt "tag"
 msgid "Signed"
 msgstr ""
 
-#: app/config.py:209
+#: app/config.py:218
 msgctxt "tag"
 msgid "First edition"
 msgstr ""
 
-#: app/config.py:209
+#: app/config.py:218
 msgctxt "tag"
 msgid "Book club"
 msgstr ""
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "Movie"
 msgstr ""
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "TV series"
 msgstr ""
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "Documentary"
 msgstr ""
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "Blu-ray"
 msgstr ""
 
-#: app/config.py:210
+#: app/config.py:219
 msgctxt "tag"
 msgid "4K"
 msgstr ""
 
-#: app/config.py:211
+#: app/config.py:220
 msgctxt "tag"
 msgid "Multiplayer"
 msgstr ""
 
-#: app/config.py:211
+#: app/config.py:220
 msgctxt "tag"
 msgid "Co-op"
 msgstr ""
 
-#: app/config.py:211
+#: app/config.py:220
 msgctxt "tag"
 msgid "Collector's edition"
 msgstr ""
 
-#: app/config.py:211
+#: app/config.py:220
 msgctxt "tag"
 msgid "Sealed"
 msgstr ""
 
-#: app/config.py:212
+#: app/config.py:221
 msgctxt "tag"
 msgid "Family"
 msgstr ""
 
-#: app/config.py:212
+#: app/config.py:221
 msgctxt "tag"
 msgid "Strategy"
 msgstr ""
 
-#: app/config.py:212
+#: app/config.py:221
 msgctxt "tag"
 msgid "Party Game"
 msgstr ""
 
-#: app/config.py:212
+#: app/config.py:221
 msgctxt "tag"
 msgid "Puzzle"
 msgstr ""
 
-#: app/config.py:213
+#: app/config.py:222
 msgctxt "tag"
 msgid "Cooperative"
 msgstr ""
 
-#: app/config.py:213
+#: app/config.py:222
 msgctxt "tag"
 msgid "Children's Game"
 msgstr ""
 
-#: app/config.py:214
+#: app/config.py:223
 msgctxt "tag"
 msgid "Two-player"
 msgstr ""
 
-#: app/config.py:214
+#: app/config.py:223
 msgctxt "tag"
 msgid "Expansion"
 msgstr ""
@@ -879,11 +883,11 @@ msgstr "Appliquer « %(profile)s » quand même ?"
 msgid "%(feature)s is turned off on this Shelf."
 msgstr "%(feature)s est désactivé sur ce Shelf."
 
-#: app/main.py:513
+#: app/main.py:514
 msgid "This page was open for someone else. Reload it and try again."
 msgstr ""
 
-#: app/main.py:1428 app/routers/cover_review.py:279
+#: app/main.py:1429 app/routers/cover_review.py:279
 #: app/routers/cover_review_actions.py:53
 #: app/routers/cover_review_actions.py:234 app/routers/digitization.py:63
 #: app/routers/items.py:889 app/routers/items.py:1247 app/routers/items.py:1389
@@ -910,7 +914,7 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
-#: app/nav.py:49 app/templates/browse.html:2 app/templates/browse.html:541
+#: app/nav.py:49 app/templates/browse.html:2 app/templates/browse.html:542
 #: app/templates/fragments/up_next_list.html:64 app/templates/home.html:127
 #: app/templates/location.html:29
 msgid "Browse"
@@ -6420,7 +6424,7 @@ msgstr "Vue en liste"
 msgid "Tap items to select them for bulk actions such as moving, type/status/series changes, tagging, or deleting."
 msgstr "Touchez des éléments pour les sélectionner et agir sur plusieurs à la fois : les déplacer, changer leur type, leur statut ou leur série, leur attribuer des tags ou les supprimer."
 
-#: app/templates/browse.html:224 app/templates/browse.html:562
+#: app/templates/browse.html:224 app/templates/browse.html:563
 #: app/templates/fragments/saved_searches.html:40
 msgid "Saved searches"
 msgstr "Recherches enregistrées"
@@ -6461,12 +6465,12 @@ msgstr "Filtres"
 msgid "Search..."
 msgstr "Rechercher..."
 
-#: app/templates/browse.html:309 app/templates/browse.html:552
+#: app/templates/browse.html:309 app/templates/browse.html:553
 #: app/templates/fragments/filter_counts_oob.html:17
 msgid "All Types"
 msgstr "Tous les types"
 
-#: app/templates/browse.html:324 app/templates/browse.html:556
+#: app/templates/browse.html:324 app/templates/browse.html:557
 #: app/templates/fragments/multiple_type_filter.html:2
 msgid "Select multiple types"
 msgstr "Sélectionner plusieurs types"
@@ -6591,30 +6595,34 @@ msgid "Title Z–A"
 msgstr "Titre Z–A"
 
 #: app/templates/browse.html:482
+msgid "Author (surname)"
+msgstr "Auteur (nom de famille)"
+
+#: app/templates/browse.html:483
 msgid "Year (Newest)"
 msgstr "Année (plus récente)"
 
-#: app/templates/browse.html:483
+#: app/templates/browse.html:484
 msgid "Year (Oldest)"
 msgstr "Année (plus ancienne)"
 
-#: app/templates/browse.html:484
+#: app/templates/browse.html:485
 msgid "Your Rating"
 msgstr "Votre note"
 
-#: app/templates/browse.html:499
+#: app/templates/browse.html:500
 msgid "Search all my libraries"
 msgstr "Rechercher dans toutes mes bibliothèques"
 
-#: app/templates/browse.html:511
+#: app/templates/browse.html:512
 msgid "Clear all"
 msgstr "Tout effacer"
 
-#: app/templates/browse.html:559
+#: app/templates/browse.html:560
 msgid "Apply filters"
 msgstr "Appliquer les filtres"
 
-#: app/templates/browse.html:575
+#: app/templates/browse.html:576
 #, python-format
 msgid "Showing the first %(shown)s of %(total)s items. Use the filters above to narrow the list; loading more items needs JavaScript."
 msgstr "Affichage des %(shown)s premiers éléments sur %(total)s. Utilisez les filtres ci-dessus pour affiner la liste ; charger plus d’éléments nécessite JavaScript."
